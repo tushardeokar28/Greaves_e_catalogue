@@ -1,0 +1,76 @@
+.portal .saved{
+ font-size:clamp(12px,.76vw,20px);padding:1.25vw;flex:1;background:#f6f7f8;color:#101a31;--border:1px solid #cdd3dd;
+ & .fpath,.ftitle{color:#495767}
+ & .fpath{margin-bottom:1em}
+ & h1{font-size:1.65em;margin-bottom:.25em}
+ & .fbar,.ftabs,.factions,.fmeta,.directory label{display:flex;align-items:center;gap:.8em}
+ & .fbar{flex-wrap:wrap;margin:.95em 0}
+ & .ftitle{margin-right:auto}
+ & .fbar button,.fbar label,.factions button,.fsearch,dialog button,.directory select{display:inline-flex;align-items:center;justify-content:center;gap:.55em;border:var(--border);border-radius:.45em;background:white;padding:.46em .78em;font-weight:500;box-shadow:0 1px 3px #1625400b}
+ & button.blue{background:#053574;color:white;border-color:#053574}
+ & button:disabled{opacity:.5;cursor:default}
+ & button:hover:not(:disabled){box-shadow:inset 0 0 0 100px #447ec61c}
+ & .lucide-trash-2{color:#d11919}
+ & .fcolumns{display:grid;grid-template-columns:25% minmax(0,1fr);gap:1.25vw;margin-top:1.6em}
+ & .directory,.fmain{border:var(--border);border-radius:.7em;box-shadow:0 3px 8px #14233b20;background:white;padding:1.25em;min-width:0}
+ & .directory{padding:1.1em}
+ & .directory>details>summary,.fheading{text-transform:uppercase;font-weight:500;font-size:1.12em;list-style:none;margin-bottom:1em}
+ & summary{cursor:pointer}
+ & .fsearch{flex:1;min-width:0;color:#6a7788}
+ & .fsearch input{flex:1;min-width:0;font-weight:400;outline:none;color:#17263c}
+ & .fsearch:focus-within{outline:2px solid #003b8e}
+ & .directory .fsearch{width:100%;margin-bottom:1em}
+ & .directory details details summary{padding:.55em 0;color:#203044}
+ & summary svg{display:inline;vertical-align:middle;margin-right:.6em;color:#526880}
+ & summary span{float:right}
+ & .directory details details details{padding-left:1em}
+ & .directory details label:has(input[type=checkbox]){padding:.58em .25em .58em 1em;cursor:pointer;gap:.55em}
+ & .directory label:has(:checked){background:#eff6ff}
+ & .directory label span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ & .directory small{margin-left:auto;white-space:nowrap}
+ & input[type=checkbox]{flex:none;width:1.12em;height:1.12em;border-radius:.17em}
+ & .ftabs{border-bottom:var(--border)}
+ & .ftabs button{padding:.6em;color:#536070}
+ & .ftabs button[aria-pressed=true]{color:#0d1c38;box-shadow:inset 0 -3px #073779;font-weight:500}
+ & .fbar button[aria-label="Grid view"]{margin-left:auto;margin-right:-.85em}
+ & .fbar button[aria-pressed=true]{background:#edf3ff;color:#003b8e}
+ & .fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1em;max-height:39em;overflow:auto;padding:2px}
+ & .fcard{border:var(--border);border-radius:.6em;padding:1em;display:flex;flex-direction:column;gap:.6em}
+ & .fcard[data-picked=true]{background:linear-gradient(120deg,#f4f8ff,#eaf3ff);border-color:#003b8e;box-shadow:0 0 0 1px #003b8e}
+ & .fmeta{align-items:start;text-transform:uppercase;font-size:.86em;color:#2b4053}
+ & .fmeta b{display:block;color:#0c1523;font-size:1.25em;text-transform:none;font-weight:500;margin:.2em 0}
+ & .fmeta button{margin-left:auto;color:#efa619}
+ & .fcard img{height:7em;object-fit:contain;mix-blend-mode:multiply;filter:grayscale(1) contrast(1.2)}
+ & .fcard small{margin-top:auto}
+ & small{color:#3e5065;font-size:.87em}
+ & .factions button{flex:1;padding:.5em .22em;font-size:.93em}
+ & .flist{grid-template-columns:1fr}
+ & .flist .fcard{display:grid;grid-template-columns:2fr 1fr 2fr;align-items:center}
+ & .flist small{display:none}
+ & .flist img{height:5em}
+ & dialog h3{font-weight:600;font-size:1.2em;margin-bottom:1em}
+ & dialog input{width:100%;border:var(--border);padding:.6em;margin-bottom:.5em}
+ & dialog form{margin-top:1em}
+}
+@media(max-width:1250px){
+ .portal .saved .fgrid:not(.flist){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .portal .saved .fcolumns{grid-template-columns:29% minmax(0,1fr)}
+}
+@media(max-width:900px){
+ .portal .saved{
+ padding:14px;
+ & .fcolumns{grid-template-columns:100%}
+ & .directory>details>summary{list-style:revert;margin:0}
+ & .directory .fsearch{margin-top:1em}
+ & .fbar .fsearch{flex-basis:100%}
+ & .fgrid{max-height:none}
+ & .flist .fcard{display:flex;align-items:stretch}
+ & .flist img{display:none}
+ & .fbar{gap:.55em}
+ & .fbar button[aria-label="Grid view"]{margin-right:0}
+ }}
+@media(max-width:600px){
+ .portal .saved .fgrid:not(.flist){grid-template-columns:1fr}
+ .portal .saved .fmain{padding:.8em}
+ .portal .saved .ftitle{width:100%}
+}

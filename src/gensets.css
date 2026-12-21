@@ -1,0 +1,80 @@
+.portal .gensets{
+ --edge:1px solid #d5dbe5;--space:clamp(10px,.9vw,25px);
+ padding:.7vw 1vw 1.5vw;font-size:clamp(12px,.795vw,20px);color:#142034;
+ & svg{width:1.08em;height:1.08em;flex:none}
+ & .gpath,.gtitle,.gtools,.gmodes,.gratings,.gpages,.gpages div,label,button{display:flex;align-items:center;gap:.6em}
+ & .gpath{font-size:.88em;color:#ba171a;font-weight:500;flex-wrap:wrap}
+ & .gpath,& .gpath button{text-transform:uppercase}
+ & .gpath svg{color:#536074}
+ & .gpanel,.gcards button{background:white;border:var(--edge);border-radius:.68em;box-shadow:0 3px 7px #152c471a;margin-top:var(--space);overflow:hidden}
+ & .gtitle,.gtools,.gpages{padding:.9em;flex-wrap:wrap}
+ & h1{font-size:1.45em;font-weight:700}
+ & .gtitle span,td span{border-radius:2em;background:#ecf0f5;font-size:.86em;padding:.23em .65em;color:#415168}
+ & .gtitle label{margin-left:auto;width:22em;max-width:100%;color:#55657b}
+ & input{min-width:0;flex:1;outline:none}
+ & label:focus-within{outline:2px solid #0758aa}
+ & .gtools,.gpages{border-top:var(--edge)}
+ & .gtools label,.gpages div{margin-left:auto}
+ & label,.gtools button,.gpages select,.gpages div,td button{border:1px solid #c7cfdb;border-radius:.45em;padding:.46em .76em;white-space:nowrap}
+ & .gmodes{gap:0}
+ & .gmodes button:first-child{border-radius:.45em 0 0 .45em}
+ & .gmodes button:last-child{border-radius:0 .45em .45em 0;margin-left:-1px}
+ & .gmodes [aria-pressed=true]{color:#b51219;background:#fff4f4;border-color:#ce2428;z-index:1}
+ & .gratings{flex-wrap:wrap;border-left:var(--edge);padding-left:.9em;margin-left:.4em}
+ & .gratings button{border-radius:2em}
+ & .gratings [aria-pressed=true],& .gtools button:hover{background:#edf1f7}
+ & .gcards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--space);margin-top:var(--space)}
+ & .gcards button{position:relative;margin:0;flex-direction:column;justify-content:center;gap:.3em;padding:.65em;min-width:0}
+ & .gcards button:hover{border-color:#778da9;box-shadow:0 4px 10px #162b4826}
+ & .gcards svg{position:absolute;left:.8em;top:.75em;color:#cf1519;width:1.4em;height:1.4em}
+ & .gcards img{height:6.35vw;width:75%;object-fit:contain}
+ & .gcards span{display:block;font-size:.87em;color:#526077;margin-top:.12em}
+ & .gmore,& [role=status]{text-align:center;margin:1.3em 0;color:#566479}
+ & .gmore button,& [role=status] button{display:inline-flex;color:#074591;font-weight:600}
+ & button:disabled{opacity:.4;cursor:default}
+ & table{width:100%;text-align:left}
+ & td,th{padding:.55em .8em;border-top:var(--edge)}
+ & th{font-weight:500;text-transform:uppercase;font-size:.86em;background:#f6f8fb;color:#455468}
+ & tbody tr{cursor:pointer}
+ & tbody tr:hover{background:#eef6ff}
+ & td img{width:5em;height:3.5em;object-fit:contain;background:white;border:var(--edge);border-radius:.45em}
+ & td b{color:#073a77}
+ & td span{color:#087541;background:#e4faee;white-space:nowrap}
+ & td button{background:#12569d;color:white;font-weight:500}
+ @media(max-width:1150px){
+ & .gcards{grid-template-columns:repeat(4,minmax(0,1fr))}
+ & .gcards img{height:10vw}
+ & .gratings{order:3;width:100%;border:none;padding:0;margin:0}
+ }
+ @media(max-width:900px){
+ padding:1em 2.4vw;font-size:clamp(12px,1.7vw,15px);
+ & .gpath,& .gpath button{color:#536077;text-transform:none;gap:.3em}
+ & .gtitle label{width:100%;margin-top:.5em}
+ & .gcards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ & .gcards button{flex-direction:row;text-align:left;gap:1em;justify-content:start;padding:1em 1.6em}
+ & .gcards img{height:12vw;width:36%}
+ & .gcards svg{left:.45em;top:.5em;width:1em}
+ & thead,td:first-child{display:none}
+ & table,tbody{display:block}
+ & tr{display:grid;grid-template-columns:5em 1fr 1fr;gap:.45em;padding:1em;border-top:var(--edge);align-items:center}
+ & td{border:0;padding:0}
+ & td:nth-child(2){grid-row:1/6}
+ & td:last-child{grid-column:2/-1}
+ }
+ @media(max-width:600px){
+ & .gtools{display:grid;grid-template-columns:1fr 1fr;font-size:.93em}
+ & .gtools label{grid-column:1/-1;width:100%}
+ & .gtools select{flex:1}
+ & .gratings{grid-column:1/-1;gap:.4em}
+ & .gtools button{padding:.6em .45em;gap:.3em;justify-content:center}
+ & .gmodes button{flex:1}
+ & .gcards button{flex-direction:column;gap:.4em;text-align:center;padding:.8em .2em}
+ & .gcards img{height:23vw;width:80%}
+ & .gpages div{margin-left:0}
+ }
+ @media(max-width:365px){
+ & .gtools{display:flex}
+ & .gtools>button{order:4}
+ & tr{grid-template-columns:4em 1fr 1fr;font-size:.91em}
+ }
+}
