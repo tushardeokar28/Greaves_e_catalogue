@@ -3,7 +3,7 @@
  & .fpath,.ftitle{color:#495767}
  & .fpath{margin-bottom:1em}
  & h1{font-size:1.65em;margin-bottom:.25em}
- & .fbar,.ftabs,.factions,.fmeta,.directory label{display:flex;align-items:center;gap:.8em}
+ & .fbar,.ftabs,.factions,.fmeta,.favoriteDirectory label{display:flex;align-items:center;gap:.8em}
  & .fbar{flex-wrap:wrap;margin:.95em 0}
  & .ftitle{margin-right:auto}
  & .fbar button,.fbar label,.factions button,.fsearch,dialog button{display:inline-flex;align-items:center;justify-content:center;gap:.55em;border:var(--border);border-radius:.45em;background:white;padding:.46em .78em;font-weight:500;box-shadow:0 1px 3px #1625400b}
@@ -12,22 +12,28 @@
  & button:hover:not(:disabled){box-shadow:inset 0 0 0 100px #447ec61c}
  & .lucide-trash-2{color:#d11919}
  & .fcolumns{display:grid;grid-template-columns:25% minmax(0,1fr);gap:1.25vw;margin-top:1.6em}
- & .directory,.fmain{border:var(--border);border-radius:.7em;box-shadow:0 3px 8px #14233b20;background:white;padding:1.25em;min-width:0}
- & .directory{padding:1.1em}
- & .directory>details>summary,.fheading{text-transform:uppercase;font-weight:500;font-size:1.12em;list-style:none;margin-bottom:1em}
+ & .favoriteDirectory,.fmain{border:var(--border);border-radius:.7em;box-shadow:0 3px 8px #14233b20;background:white;padding:1.25em;min-width:0}
+ & .favoriteDirectory{padding:1.1em}
+ & .favoriteDirectory svg{width:1.06em;height:1.06em}
+ & .favoriteDirectory summary span{font-weight:600}
+ & .favoriteDirectory details details summary{font-weight:500}
+ & .favoriteDirectory label:has(input[type=checkbox]){
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.55em;
+  padding:.65em .5em;cursor:pointer;border-bottom:var(--border)
+ }
+ & .favoriteDirectory label span{font-size:.92em;line-height:1.35;overflow-wrap:anywhere;color:#263950}
+ & .favoriteDirectory>details>summary,.fheading{text-transform:uppercase;font-weight:500;font-size:1.12em;list-style:none;margin-bottom:1em}
  & summary{cursor:pointer}
  & .fsearch{flex:1;min-width:0;color:#6a7788}
  & .fsearch input{flex:1;min-width:0;font-weight:400;outline:none;color:#17263c}
  & .fsearch:focus-within{outline:2px solid #003b8e}
- & .directory .fsearch{width:100%;margin-bottom:1em}
- & .directory details details summary{padding:.55em 0;color:#203044}
+ & .favoriteDirectory .fsearch{width:100%;margin-bottom:1em}
+ & .favoriteDirectory details details summary{padding:.55em 0;color:#203044}
  & summary svg{display:inline;vertical-align:middle;margin-right:.6em;color:#526880}
  & summary span{float:right}
- & .directory details details details{padding-left:1em}
- & .directory details label:has(input[type=checkbox]){padding:.58em .25em .58em 1em;cursor:pointer;gap:.55em}
- & .directory label:has(:checked){background:#eff6ff}
- & .directory label span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
- & .directory small{margin-left:auto;white-space:nowrap}
+ & .favoriteDirectory details details details{padding-left:1em}
+ & .favoriteDirectory label:has(:checked){background:#eff6ff}
+ & .favoriteDirectory small{margin-left:auto;white-space:nowrap}
  & input[type=checkbox]{flex:none;width:1.12em;height:1.12em;border-radius:.17em}
  & .ftabs{border-bottom:var(--border)}
  & .ftabs button{padding:.6em;color:#536070}
@@ -61,8 +67,8 @@
  .portal .saved{
  padding:14px;
  & .fcolumns{grid-template-columns:100%}
- & .directory>details>summary{list-style:revert;margin:0}
- & .directory .fsearch{margin-top:1em}
+ & .favoriteDirectory>details>summary{list-style:revert;margin:0}
+ & .favoriteDirectory .fsearch{margin-top:1em}
  & .fbar .fsearch{flex-basis:100%}
  & .fgrid{max-height:none}
  & .flist .fcard{display:flex;align-items:stretch}

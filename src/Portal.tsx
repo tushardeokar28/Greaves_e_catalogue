@@ -2,6 +2,7 @@ import Gensets from './Gensets'
 import Reports from './Reports'
 import Downloads from './Downloads'
 import Directory from './Directory'
+import ReorderDrawer from './ReorderDrawer'
 import Orders from "./Orders"
 import Notifications,{initialAlerts} from "./Notifications"
 import Cart from "./Cart"
@@ -128,7 +129,7 @@ const menus: Record<string, string[]> = {
 
 
 
-  "Vijay Kumar": ["Authorized Dealer (DL-4209) · North Zone"],
+  "Vijay Kumar": ["DL-4209 · North Zone"],
 };
 export default function Portal({ logout: signOut }: { logout: () => void }) {
   const [alerts,setAlerts]=useState(initialAlerts)
@@ -151,7 +152,7 @@ export default function Portal({ logout: signOut }: { logout: () => void }) {
   const stars=saved.items
   useEffect(()=>{localStorage.setItem(storageKey,JSON.stringify(saved))},[saved])
   function logout(){
-    if(saved.clear)localStorage.setItem(storageKey,JSON.stringify({version:3,items:[],clear:true}))
+    if(saved.clear)localStorage.removeItem(storageKey)
     signOut()
   }
   function addToCart(items:string|string[]){
@@ -160,7 +161,8 @@ export default function Portal({ logout: signOut }: { logout: () => void }) {
        const [key,qty]=text.split(' × ')
        return {key,qty:Number(qty||1)}
       }))
-      setCart(next); open('Cart')
+      setCart(next)
+      setCartDrawerOpen(true)
     }catch(error){setNotice(String(error));open('Cart update failed')}
   }
   const [category,setCategory]=useState('APB Diesel Generator')
@@ -172,6 +174,7 @@ export default function Portal({ logout: signOut }: { logout: () => void }) {
   }
   const [cart,setCart] = useState(demo)
   const [cartOpen,showCart]=useState(false)
+  const [cartDrawerOpen,setCartDrawerOpen]=useState(false)
   const [notice,setNotice]=useState('')
   function goCart(){setMaster(false);showHistory(false);setCenter(false);setFavorites(false);showCart(true);window.scrollTo(0,0)}
   const [method, setMethod] = useState(0);
@@ -237,7 +240,7 @@ export default function Portal({ logout: signOut }: { logout: () => void }) {
           <button aria-label="Favorites" aria-pressed={favorites} onClick={goFavorites}>
             <Star color={favorites?"#ffc43a":"currentColor"} fill={favorites?"#ffc43a":"none"} />
           </button>
-          <button aria-label={`Cart, ${cart.length} items`} onClick={goCart}>
+          <button aria-label={`Cart, ${cart.length} items`} aria-haspopup="dialog" onClick={()=>setCartDrawerOpen(true)}>
             <ShoppingCart />
             <sup>{cart.length}</sup>
           </button>
@@ -252,7 +255,7 @@ export default function Portal({ logout: signOut }: { logout: () => void }) {
           <button aria-label="Vijay Kumar" onClick={() => open("Vijay Kumar")}>
             <img src="/dealer.png" alt="" />
             <span className="largeOnly">
-              Vijay Kumar<small>Authorized Dealer (DL-4209) · North Zone</small>
+              Vijay Kumar<small>DL-4209 · North Zone</small>
             </span>
           </button>
           <div className="logout">
@@ -265,7 +268,10 @@ export default function Portal({ logout: signOut }: { logout: () => void }) {
        star={key=>save({...saved,items:stars.includes(key)?stars.filter(x=>x!==key):[key,...stars]})}
        view={p=>{navigateIndex(true);setTarget({n:p.n,frame:false,ref:p.ref})}}/>:
        historyOpen==="downloads"?<Downloads back={()=>{navigateIndex(false);choose(0)}}/>:
-       historyOpen==="reports"?<Reports back={()=>{navigateIndex(false);choose(0)}} add={addToCart}/>:historyOpen?<Orders back={()=>{navigateIndex(false);choose(0)}} add={addToCart}
+       historyOpen==="reports"?<Reports back={()=>{navigateIndex(false);choose(0)}} add={addToCart}/>:historyOpen?<Orders reorder={items=>{
+        try{setCart(merge(cart,items));setCartDrawerOpen(true)}
+        catch(error){setNotice(String(error));open('Cart update failed')}
+       }} back={()=>{navigateIndex(false);choose(0)}} add={addToCart}
         view={line=>{navigateIndex(true);setTarget({frame:false,n:line.n,ref:line.ref})}}/>:
        center?<Notifications viewOrder={goHistory} alerts={alerts} update={setAlerts} back={()=>{navigateIndex(false);choose(0)}}
         diagram={ref=>{navigateIndex(true);setTarget({frame:false,n:1,ref})}}
@@ -326,15 +332,13 @@ export default function Portal({ logout: signOut }: { logout: () => void }) {
             <Categories openIndex={name=>name==='APB Diesel Generator'?browseGensets():navigateIndex(true,name)} query={query} update={value => {setQuery(value); setTerm(null)}}
               />
           ) : <>
-          <label htmlFor="lookup">
-            Selected Method: {methods[method].name} Search
-          </label>
           <div className="lookup">
             <div>
               <Search />
               <input
                 ref={input}
                 id="lookup"
+                aria-label={methods[method].name + " Search"}
                 placeholder={methods[method].hint}
                 value={query}
                 onChange={(e) => {
@@ -397,16 +401,16 @@ export default function Portal({ logout: signOut }: { logout: () => void }) {
           <img src="/gold-squirrel.png" alt="Gold Squirrel" width="288" height="100" />
         </div>
       </div>
+      {cartDrawerOpen&&<ReorderDrawer lines={cart} update={setCart} close={()=>setCartDrawerOpen(false)} view={()=>{setCartDrawerOpen(false);goCart()}}/>}
       <dialog ref={dialog}>
         <button aria-label="Close" onClick={() => dialog.current?.close()}>
           <X />
         </button>
         <b>{menu}</b>
         
-        {(menu==='Cart'?cart.map(l=>l.key+' × '+l.qty):menu==='Cart update failed'?[notice]:menus[menu])?.map((x) => (
+        {(menu==='Cart update failed'?[notice]:menus[menu])?.map((x) => (
           <p key={x}>{x}</p>
         ))}
-        {menu==='Cart'&&<button className="exit" onClick={()=>{dialog.current?.close();goCart()}}>View Cart</button>}
         {menu === "Vijay Kumar" && (
           <button className="exit" onClick={logout}>
             Sign out

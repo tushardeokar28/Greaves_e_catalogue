@@ -122,7 +122,7 @@ async function exportOrders(list:Order[]){
  a.download='Greaves-Orders.xlsx';a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
-export default function Orders({back,add,view}:{back:()=>void,add:(keys:string[])=>void,view:(line:Line)=>void}){
+export default function Orders({back,add,view,reorder}:{reorder:(items:Line[])=>void,back:()=>void,add:(keys:string[])=>void,view:(line:Line)=>void}){
  const [received]=useState<string[]>(()=>JSON.parse(localStorage.getItem(storage)||'[]'))
  const [active,setActive]=useState('')
  const [row,inspect]=useState(0)
@@ -172,7 +172,7 @@ export default function Orders({back,add,view}:{back:()=>void,add:(keys:string[]
  <div className="oinner">
  <div className="ometa"><b>Order #{order.id}</b><span>PO #: {order.po}　•　Placed: {order.date}　•　Dealer: DL-4209</span></div>
  <div className="oactions"><button onClick={()=>invoice(order)}><FileText/>Invoice (PDF)</button>
- <button onClick={()=>add(order.items.map(p=>p.key))}><RefreshCw/>Reorder All ({order.items.length})</button>
+ <button onClick={()=>reorder(order.items)}><RefreshCw/>Reorder All ({order.items.length})</button>
  <a href={'mailto:?subject='+encodeURIComponent('Invoice for '+order.id)+'&body='+encodeURIComponent(order.po+' • '+order.date+' • '+money(order.total))}><Mail/>Email Invoice</a></div>
  <div className="opart"><b>SELECTED PART DETAIL</b> (Item {row+1} of {order.items.length})
  <div className="oproduct">{images&&<img src={pic(part)} alt={part.name}/>}<div>

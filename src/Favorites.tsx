@@ -5,15 +5,15 @@ import {components,demo} from './cartData'
 import './favorites.css'
 
 export type Target={n:number,frame:boolean,ref?:number}
-type Saved={version?:2|3,items:string[],clear:boolean}
+type Saved={version?:2|3|4,items:string[],clear:boolean}
 export const storageKey='greaves.DL-4209.favorites'
 const assemblies=[...plates(false),...plates(true)]
 export function initialSaved():Saved{
  const value=localStorage.getItem(storageKey)
  const stored:Saved & {folders?:{items:string[]}[]}=value?JSON.parse(value):{version:2,items:[],clear:true}
  const {folders=[],...saved}=stored
- if(saved.version===3)return saved
- if(saved.version!==2){
+ if(saved.version===4)return saved
+ if(!saved.version){
  // Manual additions were prepended to the original demo list.
  const legacy=assemblies.slice(0,15).map(p=>p.name)
  const tail=saved.items.slice(-legacy.length)
@@ -23,7 +23,7 @@ export function initialSaved():Saved{
  }
  }
  const defaults=[...assemblies.slice(0,5).map(p=>p.name),...demo.slice(0,5).map(p=>p.key)]
- return {...saved,version:3,items:[...new Set([...saved.items,...defaults])]}
+ return {...saved,version:4,items:[...new Set([...saved.items,...defaults])]}
 }
 function item(key:string){
  const part=components.find(r=>r.key===key)
@@ -102,7 +102,7 @@ export default function Favorites({saved,save,back,view,add}:Props){
  <button className="blue" disabled={!chosen.length} onClick={()=>open('Export Selected Parts')}><Download/>Export Selected Parts (Excel/PDF)</button>
  {cart('Add Selected to Cart')}</div>
  <div className="fcolumns">
- <div className="directory"><details open={wide}><summary>Favorites Directory</summary>
+ <div className="favoriteDirectory"><details open={wide}><summary>Favorites Directory</summary>
  <label className="fsearch"><Search/><input type="search" placeholder="Filter saved items..." value={side} onChange={e=>filter(e.target.value)}/></label>
  {['APB DIESEL GENERATOR','CPCB-II','10KVA GENSET','G-12-II'].reduceRight<React.ReactNode>((children,label)=><details open key={label}><summary><Folder/>{label}<span>{directory.length}</span></summary>{children}</details>,directory)}
  </details></div>

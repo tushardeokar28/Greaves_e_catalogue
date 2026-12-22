@@ -24,15 +24,6 @@ export default function Categories({ query, update, openIndex }: {
   const visible = categories.filter(([name, description]) =>
     normalize(name + description).includes(normalize(query)));
   return <>
-    <div className="category-tools">
-      <b>ENGINE PARTS SEARCH</b>
-      <button type="button" aria-label="Grid View" aria-pressed={!list} onClick={() => setList(false)}>
-        <LayoutGrid />{!list && "Grid View"}
-      </button>
-      <button type="button" aria-label="List View" aria-pressed={list} onClick={() => setList(true)}>
-        <List />{list && "List View"}
-      </button>
-    </div>
     <div className="lookup"><div>
       <Search />
       <input type="search" aria-label="Search within categories"
