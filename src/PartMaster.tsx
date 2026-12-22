@@ -55,6 +55,8 @@ export default function PartMaster({alternate,back,view,add,stars,star}:Props){
  const inventory=alternate?alternates:catalogue
  const labels=alternate?standardLabels.slice(0,7).map((l,i)=>i===3?'Fitment Type':l):standardLabels
  const [form,edit]=useState(blank)
+ const [suggesting,suggest]=useState(false)
+ const [cursor,highlight]=useState(-1)
  const [filters,apply]=useState(blank)
  const [common,setCommon]=useState(false)
  const [page,setPage]=useState(0)
@@ -67,6 +69,17 @@ export default function PartMaster({alternate,back,view,add,stars,star}:Props){
  const filtered=inventory.filter(p=>contains(p.old+' '+p.legacy+' '+p.code+' '+p.name+' '+p.key,filters[8])&&
    p.fields.every((v,i)=>contains(v,filters[i]))&&(!common||inventory.some(other=>other.fields[0]!==p.fields[0]&&other.name===p.name)))
  if(sort)filtered.sort((a,b)=>sort*a.code.localeCompare(b.code))
+ const suggestions=filtered.flatMap(p=>{
+  const current={code:p.code,name:p.name}
+  if(!alternate)return [current]
+  return [{code:p.old,name:p.legacy},current].filter(o=>contains(o.code+' '+o.name,form[8]))
+ })
+ const expanded=suggesting&&suggestions.length>0
+ function updateSku(value:string,open:boolean){
+  search([...form.slice(0,8),value])
+  suggest(open);highlight(-1)
+  document.getElementById('pm-skus')?.scrollTo(0,0)
+ }
  const table=useTable({features:{},columns,data:filtered})
  const start=page*limit
  const items=table.getRowModel().rows.slice(start,start+limit).map(r=>r.original)
@@ -75,7 +88,7 @@ export default function PartMaster({alternate,back,view,add,stars,star}:Props){
  const all=items.length>0&&items.every(p=>selected.includes(p.key))
  function change(i:number,v:string){edit(form.map((x,j)=>j===i?v:x))}
  function search(values:string[],shared=false){
-  edit(values);apply(values);setCommon(shared);setPage(0);inspect('');check([])
+  suggest(false);edit(values);apply(values);setCommon(shared);setPage(0);inspect('');check([])
  }
  function toggleAll(){
   const other=selected.filter(k=>!items.some(p=>p.key===k))
@@ -102,8 +115,25 @@ export default function PartMaster({alternate,back,view,add,stars,star}:Props){
  {alternate&&<button disabled={!filtered.length} onClick={()=>exportAlternates(filtered)}><Download/>Export <span>Alternate Master </span>(Excel)</button>}</div>
  <form onSubmit={e=>{e.preventDefault();search(form)}}>
  <div className="pm-fields">
- <div className="pm-query"><label><Tag/><input type="search" aria-label="Part number or SKU" list="pm-skus" placeholder={alternate?'Enter Old or Alternate Part No. / SKU (e.g., P21109058801, P21109060047...)':'Enter Part Number or SKU (e.g., GR-4012290, 842011A...)'} value={form[8]} onChange={e=>change(8,e.target.value)}/></label>
- <datalist id="pm-skus">{alternate&&alternates.map(p=><option key={p.old} value={p.old}>{p.legacy}</option>)}{inventory.map(p=><option key={p.key} value={p.code}>{p.name}</option>)}</datalist>
+ <div className="pm-query"><div className="pm-lookup"><label><Tag/><input type="search" aria-label="Part number or SKU" autoComplete="off" role="combobox" aria-autocomplete="list" aria-controls="pm-skus" aria-expanded={expanded} placeholder={alternate?'Enter Old or Alternate Part No. / SKU (e.g., P21109058801, P21109060047...)':'Enter Part Number or SKU (e.g., GR-4012290, 842011A...)'} value={form[8]} aria-activedescendant={expanded&&suggestions[cursor]?'pm-sku-'+cursor:undefined}
+ onFocus={()=>suggest(true)} onClick={()=>suggest(true)} onBlur={()=>suggest(false)}
+ onChange={e=>updateSku(e.target.value,true)}
+ onKeyDown={e=>{
+  if(e.key==='Escape'&&expanded){e.preventDefault();suggest(false);return}
+  if(e.key==='Enter'&&expanded&&suggestions[cursor]){
+   e.preventDefault();updateSku(suggestions[cursor].code,false);return
+  }
+  if(!suggestions.length||!['ArrowDown','ArrowUp'].includes(e.key))return
+  e.preventDefault()
+  const next=e.key==='ArrowDown'?(cursor+1)%suggestions.length:cursor<=0?suggestions.length-1:cursor-1
+  suggest(true);highlight(next)
+  requestAnimationFrame(()=>document.getElementById('pm-sku-'+next)?.scrollIntoView({block:'nearest'}))
+ }}/></label>
+ <ul id="pm-skus" role="listbox" aria-label="Part suggestions" hidden={!expanded}>
+ {suggestions.map((part,i)=><li key={part.code+i} id={'pm-sku-'+i} role="option" aria-selected={cursor===i}
+ onMouseDown={e=>e.preventDefault()} onClick={()=>updateSku(part.code,false)}>
+ <b>{part.code}</b> {part.name}</li>)}
+ </ul></div>
  <p>Start typing {alternate?'an old or alternate':'a'} part number to see suggestions.</p></div>
  {labels.map((label,i)=><label key={label}>{i<4&&<span>{i?label:'Equipment Context'}</span>}
  {(alternate?i<4:[0,1,2,7].includes(i))?<select aria-label={label} value={form[i]} onChange={e=>change(i,e.target.value)}>
@@ -120,9 +150,10 @@ export default function PartMaster({alternate,back,view,add,stars,star}:Props){
  <div className="pm-pages"><button disabled={!page} aria-label="Previous page" onClick={()=>setPage(page-1)}><ChevronLeft/></button>
  Page {page+1} of {pages}<button disabled={page+1>=pages} aria-label="Next page" onClick={()=>setPage(page+1)}><ChevronRight/></button></div>
  <select aria-label="Page size" value={limit} onChange={e=>{size(+e.target.value);setPage(0)}}>{(alternate?[3,6]:[3,5,10,20]).map(n=><option key={n} value={n}>Show {n}</option>)}</select>
- <label><input type="checkbox" checked={all} onChange={toggleAll}/> Select all</label>
- {selected.length>0&&<button className="primary" onClick={()=>buy(selected)}>Add selected ({selected.length})</button>}</div>
+ {alternate&&<label><input type="checkbox" checked={all} onChange={toggleAll}/> Select all</label>}
+ {alternate&&selected.length>0&&<button className="primary" onClick={()=>buy(selected)}>Add selected ({selected.length})</button>}</div>
  {common&&<p>Showing parts with matching descriptions across models.</p>}
+ {!alternate&&<div className="pm-legend"><b aria-live="polite">{selected.length} Selected</b><span>In Stock</span><span>Out of Stock</span></div>}
  {alternate?<div className="am-list">
  <div className="am-row am-header"><input aria-label="Select page" type="checkbox" checked={all} onChange={toggleAll}/><span>Sr.</span><span>Old Part No. & Description</span><span>Alternate Part No. & Description</span><span>Fitment</span><span>Stock</span><span>MRP (INR)</span><span>Qty</span><span>Action</span></div>
  {items.map((p,i)=><div className="am-row" key={p.key} data-highlight={p.key===active||selected.includes(p.key)} onClick={()=>choose(p)}>
@@ -132,21 +163,21 @@ export default function PartMaster({alternate,back,view,add,stars,star}:Props){
  <button className="am-part" onClick={e=>{e.stopPropagation();choose(p)}}><b>{p.code}</b> {p.name}</button>
  <Fit value={p.fit}/><span className="pm-stock">In Stock ({p.available})</span><b>{money(p.price??0)}</b>
  {quantity(p)}<button className="am-add" onClick={e=>{e.stopPropagation();buy([p.key])}}><ShoppingCart/>Add</button>
- </div>)}</div>:<table><thead><tr><th><input type="checkbox" aria-label="Select page" checked={all} onChange={toggleAll}/></th>
- <th>Sr.</th><th>Engine Model</th><th>Emission</th><th>Plate / Assembly</th><th><button onClick={()=>{order(sort===1?-1:1);setPage(0)}}>Part No. <ArrowUpDown/></button></th>
- <th>Part Description</th><th>Stock Status</th><th>MRP (INR)</th><th>Quantity</th><th>Action</th></tr></thead>
+ </div>)}</div>:<table><thead><tr><th aria-label="Selection"/>
+ <th>Sr.</th><th>Engine Model</th><th>Emission</th><th>Plate / Assembly</th><th><button onClick={()=>{order(sort===1?-1:1);setPage(0)}}>Part <ArrowUpDown/></button></th>
+ <th>Qty</th><th>MRP (INR)</th><th>Order Qty</th><th>Action</th></tr></thead>
  <tbody>{items.map((p,i)=><tr key={p.key} data-picked={selected.includes(p.key)} data-active={active===p.key} onClick={()=>choose(p)}>
  <td><input type="checkbox" aria-label={'Select '+p.code} checked={selected.includes(p.key)} onClick={e=>e.stopPropagation()} onChange={e=>{inspect(p.key);check(e.target.checked?[...selected,p.key]:selected.filter(k=>k!==p.key))}}/></td>
  <td>{start+i+1}</td><td>{p.fields[0]}</td><td>{p.emission}</td><td>Plate {p.group}: <span>{p.plate}</span></td>
- <td><button onClick={e=>{e.stopPropagation();choose(p)}}>{p.code}</button></td><td>{p.name}</td>
- <td className="pm-stock">In Stock ({p.available})</td><td>{money(p.price??0)}</td>
- <td>{quantity(p)}</td><td><button onClick={e=>{e.stopPropagation();buy([p.key])}}><ShoppingCart/>Add</button></td>
+ <td><button onClick={e=>{e.stopPropagation();choose(p)}} className="pm-part">{p.name}<small>{p.code}</small></button></td>
+ <td><span className="pm-qty" data-empty={p.available<=0} title={p.available>0?'In Stock':'Out of Stock'}>{p.available}</span></td><td>{money(p.price??0)}</td>
+ <td>{quantity(p)}</td><td><button className="pm-icon" aria-label="Add to Stock" onClick={e=>{e.stopPropagation();buy([p.key])}}><ShoppingCart/></button></td>
  <td className="pm-thumb"><img src={p.image} alt=""/></td></tr>)}</tbody></table>}
  <p role="status">{items.length?'Showing '+(start+1)+' – '+(start+items.length)+' of '+filtered.length+' Items　•　Page '+(page+1)+' of '+pages:'No matching parts. Try resetting the filters.'}</p>
  </div>
  {current&&<div className="pm-detail" ref={panel}>
  <div className="pm-head">{alternate?'SELECTED ALTERNATE PART':'SELECTED PART DETAIL'} (REF: Row #{start+items.indexOf(current)+1})
- <button aria-pressed={saved} onClick={()=>star(current.key)}><Star fill={saved?'#f4af21':'none'} color="#da9400"/>{saved?'Remove from Favorites':'Add to Favorites'}</button></div>
+ <button className="pm-icon" aria-label={saved?'Remove from Favorites':'Add to Favorites'} aria-pressed={saved} onClick={()=>star(current.key)}><Star fill={saved?'#f4af21':'none'} color="#da9400"/></button></div>
  <div className="pm-body"><img src={current.image} alt={current.name}/>
  {alternate&&<div className="am-note"><b>Replaces Old Part: {current.old}</b> <Fit value={current.fit}/>
  <p>{current.ref===3?'Upgraded reinforced polymer housing, direct bolt-on fitment with existing G40 bracket.':current.legacy}</p></div>}
@@ -155,8 +186,7 @@ export default function PartMaster({alternate,back,view,add,stars,star}:Props){
  <p>Engine Compatibility: {current.fields[0]==='G-12-II'&&'APB Diesel Generator • '}{current.fields[1]} • {current.fields[0]} {current.emission!=='—'&&'('+current.emission+')'}</p>
  <div>Plate {current.group}: {current.plate} {current.ref&&'(Item #'+current.ref+')'}　<button onClick={()=>view(current)}><Settings/>View Plate & Diagram</button></div>
  {current.ref===3&&<p>Weight: 2.46 kg　|　Dimensions: Ø160 mm × 340 mm</p>}
- <div className="pm-stock">● In Stock ({current.available} units available at North Hub)</div>
- <p>Pune Primary Hub – Bin A4-R12</p>
+ <div className="pm-stock" data-empty={current.available<=0}>{current.available>0?'In Stock: '+current.available:'Out of Stock'}</div>
  <div className="pm-cost"><div>Unit MRP <b>{money(current.price??0)}</b></div>{quantity(current)}
  <div>Line Total <b>{money((current.price??0)*(amounts[current.key]??1))}</b></div></div>
  <button className="primary" onClick={()=>buy([current.key])}><ShoppingCart/>Add to Cart</button></div></div>}

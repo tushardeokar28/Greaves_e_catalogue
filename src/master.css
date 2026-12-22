@@ -9,7 +9,7 @@
  & h1{font-size:1.6em;font-weight:700;color:#141d30}
  & form,.pm-results,.pm-detail{min-width:0;background:white;border:var(--edge);border-radius:.75em;box-shadow:0 3px 7px #172e511a;overflow:hidden}
  & form,.pm-layout{display:grid;gap:1.1vw}
- & form{grid-template-columns:1fr 16.5%;padding:1.1em;margin-bottom:1.1em}
+ & form{grid-template-columns:1fr 16.5%;padding:1.1em;margin-bottom:1.1em;overflow:visible}
  & .pm-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6em 1em}
  & .pm-fields label>span{display:block;margin-bottom:.3em;font-size:.93em}
  & input:not([type=checkbox]),select,.pm-query label,& button:where(:not(.pm-path button,th button,td:nth-child(6) button)){
@@ -20,6 +20,12 @@
  & .pm-query label{border-color:#99a9bf;color:#53637a;height:2.55em}
  & .pm-query label:focus-within{outline:2px solid var(--blue)}
  & .pm-query input[type=search]{border:none;padding:0;box-shadow:none;outline:none;flex:1;color:#121f34}
+ & .pm-lookup{position:relative}
+ & #pm-skus{position:absolute;top:100%;left:0;z-index:10;width:100%;margin-top:.35em;max-height:min(14em,40dvh);overflow:auto;overscroll-behavior:contain;border:1px solid #c6d3e4;border-radius:.5em;background:white;box-shadow:0 5px 16px #172e5124}
+ & #pm-skus li{display:flex;align-items:baseline;gap:.8em;padding:.65em .8em;cursor:pointer;color:#354962}
+ & #pm-skus li+li{border-top:1px solid #edf1f7}
+ & #pm-skus b{min-width:8em;color:#004497}
+ & #pm-skus li:is(:hover,[aria-selected=true]){background:#ebf4ff}
  & .pm-query p{font-size:.88em;margin:.4em 0 .35em .6em}
  & button{display:inline-flex;align-items:center;justify-content:center;gap:.45em}
  & button:disabled{opacity:.45;cursor:default}
@@ -42,13 +48,28 @@
  & th button{text-transform:uppercase}
  & td,th{border-bottom:var(--edge);padding:.61em .42em}
  & td span{display:block;font-size:.89em}
- & td:nth-child(7){width:19%}
+ & td:nth-child(6){width:29%}
+ & button.pm-part{display:block;text-align:left;white-space:normal;overflow-wrap:anywhere}
+ & .pm-part small{display:block;margin-top:.3em;color:#52647c;font-size:.94em;font-weight:400}
+ & .pm-legend{display:flex;align-items:center;flex-wrap:wrap;gap:.75em;margin-bottom:.85em;font-size:.95em}
+ & .pm-legend span{display:flex;align-items:center;gap:.4em;color:#405471}
+ & .pm-legend span:before{content:'';width:.65em;height:.65em;background:#10ad76;border-radius:50%}
+ & .pm-legend span:last-child:before{background:#eb4761}
+ & td .pm-qty{display:inline-grid;place-items:center;min-width:2em;padding:.25em .4em;font-size:1em;border:1px solid #4cd8ae;border-radius:.4em;background:#e0faf2;color:#026956}
+ & td .pm-qty[data-empty=true]{background:#ffeded;color:#b92232;border-color:#ff9292}
  & td:nth-child(5){width:13%}
  & td:nth-child(8),td:nth-child(9),td:last-of-type{white-space:nowrap}
  & tr{cursor:pointer}
  & tbody tr:hover,tr[data-active=true],tr[data-picked=true]{background:#eef6ff;box-shadow:inset 3px 0 #0751a5}
  & .pm-thumb{display:none}
  & .pm-stock{color:#087843}
+ & .pm-stock[data-empty=true]{color:#b92232}
+ & button.pm-icon{position:relative;padding:.5em}
+ & button.pm-icon:is(:hover,:focus-visible)::after{
+  content:attr(aria-label);position:absolute;right:calc(100% + .5em);top:50%;transform:translateY(-50%);
+  z-index:2;background:#182638;color:white;white-space:nowrap;padding:.45em .75em;border-radius:.4em;
+  font-size:13px;font-weight:400;pointer-events:none
+ }
  & .pm-results p{font-size:.9em;margin-top:1em}
  & .pm-head{background:linear-gradient(120deg,#e9f3ff,#f5f9ff);border-bottom:var(--edge);padding:.65em 1em;justify-content:space-between;font-weight:600;color:#073f82;font-size:.93em}
  & .pm-head button{font-weight:400;font-size:.94em;color:#142239}
@@ -65,7 +86,7 @@
  & table{font-size:.89em}
  & td,th{padding:.7em .25em}
  & .pm-step button{padding:.25em}
- & td:nth-child(8){white-space:normal}
+
  }
  @media(max-width:1150px){
  padding:1.4em 3.5%;font-size:clamp(12px,2vw,16px);
@@ -85,20 +106,20 @@
  & thead,td:nth-child(2),td:nth-child(3),td:nth-child(4){display:none}
  & tbody tr{display:grid;grid-template-columns:auto 3.6em minmax(0,1fr) auto auto;align-items:center;gap:.1em .65em;padding:.7em;border:var(--edge);border-radius:.6em;margin-top:.7em}
  & td{border:0;padding:0}
- & td:first-child,.pm-thumb,td:nth-child(10),td:nth-child(11){grid-row:1/5}
+ & td:first-child,.pm-thumb,td:nth-child(9),td:nth-child(10){grid-row:1/5}
  & td:first-child{grid-column:1}
  & .pm-thumb{display:block;grid-column:2}
  & .pm-thumb img{width:100%;aspect-ratio:1;object-fit:contain;border:var(--edge);border-radius:.45em}
- & td:nth-child(6),td:nth-child(7),td:nth-child(5),td:nth-child(8),td:nth-child(9){grid-column:3;width:auto}
+ & td:is(:nth-child(5),:nth-child(6),:nth-child(7),:nth-child(8)){grid-column:3;width:auto}
  & td:nth-child(6){grid-row:1;font-weight:600}
- & td:nth-child(7){grid-row:2;font-weight:500}
- & td:nth-child(5){grid-row:3;color:#536177}
+
+ & td:nth-child(5){grid-row:2;color:#536177}
  & td span{display:inline;font-size:inherit}
- & td:nth-child(8){grid-row:4}
- & td:nth-child(9){grid-row:5;font-weight:600}
- & td:nth-child(10){grid-column:4}
- & td:nth-child(11){grid-column:5}
- & td:nth-child(11) button{background:var(--blue);color:white}
+ & td:nth-child(7){grid-row:3}
+ & td:nth-child(8){grid-row:4;font-weight:600}
+ & td:nth-child(9){grid-column:4}
+ & td:nth-child(10){grid-column:5}
+ & td:nth-child(10) button{background:var(--blue);color:white}
  & .pm-step button{padding:.55em}
  }
  @media(max-width:620px){
@@ -109,9 +130,9 @@
  & .pm-body,.pm-head{padding:.8em}
  & .pm-cost b{display:block}
  & tbody tr{grid-template-columns:auto 3em minmax(0,1fr) auto;gap:.3em .5em}
- & td:nth-child(10){grid-column:3;grid-row:6;justify-self:start}
- & td:nth-child(11){grid-column:4;grid-row:6}
- & td:nth-child(6),td:nth-child(7),td:nth-child(5),td:nth-child(8),td:nth-child(9){grid-column:3/-1}
+ & td:nth-child(9){grid-column:3;grid-row:5;justify-self:start}
+ & td:nth-child(10){grid-column:4;grid-row:5}
+ & td:nth-child(6),td:nth-child(7),td:nth-child(5),td:nth-child(8){grid-column:3/-1}
  & .pm-bar{font-size:1em}
  }
 }

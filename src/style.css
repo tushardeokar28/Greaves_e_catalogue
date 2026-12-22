@@ -143,3 +143,11 @@ article:has(.signInHeading){
  aside section p{max-width:100%;text-wrap:balance}
  main:has(.signInHeading){gap:1em;padding-block:min(4vw,24px)}
 }
+
+.newPassword{max-width:620px;margin-inline:auto}
+.passwordRules{padding:1em;margin:1.4em 0;background:#f8fafc;border:1px solid #d4dbe4;border-radius:.6em;font-size:.93em}
+.passwordRules b{font-weight:600}
+.passwordRules ul{display:flex;flex-wrap:wrap;gap:.55em 1.3em;margin-top:.55em}
+.passwordRules li{display:flex;align-items:center;gap:.4em}
+.passwordRules svg{color:#8795a7;width:1.1em}
+.passwordRules [data-met=true] svg{color:#168249;stroke-width:3}

@@ -14,6 +14,7 @@ import {
   EyeOff,
   ArrowRight,
   ArrowLeft,
+  Check,
 } from "lucide-react";
 import { Button } from "./components/ui/button";
 import { worker } from "./mock";
@@ -116,6 +117,52 @@ function ResetForm({ initial, back }: { initial: string; back: () => void }) {
     </form>
   );
 }
+function NewPasswordField({label,id,value,update}:{label:string;id:string;value:string;update:(v:string)=>void}) {
+  const [visible, reveal] = useState(false);
+  return <>
+    <label htmlFor={id}>{label}</label>
+    <div className="field">
+      <LockKeyhole />
+      <input id={id} autoComplete="new-password" required placeholder="••••••••"
+        type={visible ? "text" : "password"} value={value} onChange={e=>update(e.target.value)} />
+      <button type="button" aria-label={(visible?"Hide ":"Show ")+label} onClick={()=>reveal(!visible)}>
+        {visible ? <Eye/> : <EyeOff/>}
+      </button>
+    </div>
+  </>;
+}
+
+function NewPasswordForm({back}:{back:()=>void}) {
+  const [password,setPassword] = useState("");
+  const [confirmation,confirm] = useState("");
+  const [submitted,submit] = useState(false);
+  const rules = [
+    {label:"Minimum 8 characters", ok:password.length>=8},
+    {label:"At least one uppercase letter", ok:/[A-Z]/.test(password)},
+    {label:"At least one number", ok:/[0-9]/.test(password)},
+    {label:"At least one special character", ok:/[^a-zA-Z0-9\s]/.test(password)}
+  ];
+  const error = !rules.every(rule=>rule.ok) ? "Meet all four password requirements." :
+    password!==confirmation ? "Passwords do not match." : "";
+  return <form className="newPassword" onChange={()=>submit(false)}
+    onSubmit={e=>{e.preventDefault();submit(true)}}>
+    <h1>Reset Your Password</h1>
+    <p>Create a secure new password for your partner account. Ensure it meets the security guidelines below.</p>
+    <NewPasswordField label="New Password" id="new-password" value={password} update={setPassword}/>
+    <NewPasswordField label="Confirm New Password" id="confirm-password" value={confirmation} update={confirm}/>
+    <div className="passwordRules">
+      <b>Password must contain:</b>
+      <ul>{rules.map(rule=><li key={rule.label} data-met={rule.ok}>
+        <Check aria-hidden="true"/><span className="sr-only">{rule.ok?"Met":"Required"} — </span>{rule.label}
+      </li>)}</ul>
+    </div>
+    {submitted && (error ? <div className="field-error" role="alert">{error}</div> :
+      <p role="status">This demo cannot change your password or sign you in.</p>)}
+    <Button type="submit">Update Password &amp; Sign In <ArrowRight/></Button>
+    <Button type="button" variant="link" className="w-full mt-2" onClick={back}><ArrowLeft/> Back to Sign In</Button>
+  </form>;
+}
+
 function App() {
   const title = "Genuine Parts & Engine Catalog";
   const portal = "Authorized Dealer & Partner Portal";
@@ -133,7 +180,7 @@ function App() {
       ? "Enter a valid email address."
       : "";
   const passwordError = password.trim() ? "" : "Enter your password.";
-  const [recovering, setRecovering] = useState(false);
+  const [screen, setScreen] = useState<"login"|"forgot"|"reset">("login");
 
   const login = useMutation({
     mutationFn: async () => {
@@ -179,8 +226,10 @@ function App() {
       </aside>
       <main>
         <article>
-          {recovering ? (
-            <ResetForm initial={username} back={() => setRecovering(false)} />
+          {screen === "reset" ? (
+            <NewPasswordForm back={() => setScreen("login")} />
+          ) : screen === "forgot" ? (
+            <ResetForm initial={username} back={() => setScreen("login")} />
           ) : (
             <form
               noValidate
@@ -288,7 +337,7 @@ function App() {
                   disabled={login.isPending}
                   onClick={() => {
                     toggle(false);
-                    setRecovering(true);
+                    setScreen("forgot");
                   }}
                 >
                   Forgot Password?
@@ -303,6 +352,10 @@ function App() {
               )}
               <Button disabled={login.isPending}>
                 {login.isPending ? "…" : "Sign In"} <ArrowRight />
+              </Button>
+              <Button type="button" variant="link" className="w-full mt-2" disabled={login.isPending}
+                onClick={() => {toggle(false);setPassword("");setSubmitted(false);login.reset();setScreen("reset")}}>
+                Reset Password
               </Button>
             </form>
           )}
