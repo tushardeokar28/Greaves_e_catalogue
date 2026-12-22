@@ -50,8 +50,13 @@
  & table{margin-top:.75em;width:100%;text-align:left}
  & th{text-transform:uppercase;font-size:.88em;font-weight:500;background:#f6f8fb;color:#435065}
  & th,& td{border-block:var(--line);padding:.2em .45em}
- & td img{width:1.6em;height:1.6em;object-fit:contain;border:var(--line);border-radius:.3em;margin:auto}
- & td button{padding:.1em .4em;font-size:.89em;white-space:nowrap;margin-left:auto}
+ & tbody tr:hover{background:#ebf4ff}
+ & .servicePart{padding-block:.75em;text-transform:uppercase;color:#101d34}
+ & .servicePart small{display:block;margin-top:.3em;color:#52647c;font-size:.92em;font-weight:400}
+ & td button{position:relative;padding:.6em;margin-left:auto;color:white;background:#15539c;border:none}
+ & td button:hover{background:#073c80;color:white}
+ & td [role=tooltip]{display:none;position:absolute;right:calc(100% + .55em);top:50%;transform:translateY(-50%);padding:.45em .7em;background:#182638;color:white;border-radius:.4em;white-space:nowrap;pointer-events:none;font-size:.9em;z-index:1}
+ & td button:is(:hover,:focus-visible) [role=tooltip]{display:block}
  & th:last-child{text-align:right}
  & .dquick>button{margin:.7em 0 0 auto;color:#06468e;font-weight:600}
  & dialog{margin:auto;padding:1.4em;max-width:95vw;width:32em}
@@ -94,17 +99,14 @@
  & .dbrief>div:nth-child(2){border:none}
  & .dbrief dd{text-align:right}
  & .dquick p{margin-top:.2em;color:#53637a}
- & thead,& td:nth-child(-n+2){display:none}
+ & thead,& td:first-child{display:none}
  & table{display:block}
  & tbody{display:grid;gap:.55em}
- & tr{display:flex;flex-wrap:wrap;align-content:center;position:relative;min-height:4.6em;border:var(--line);border-radius:.55em;padding:.65em 5.8em .65em 4em}
+ & tr{display:flex;flex-wrap:wrap;align-content:center;position:relative;min-height:4.6em;border:var(--line);border-radius:.55em;padding:.65em 4em .65em .8em}
  & td{border:0;padding:0;font-size:.9em;color:#526071}
- & td:nth-child(3),& td:last-child{position:absolute;top:50%;transform:translateY(-50%)}
- & td:nth-child(3){left:.6em}
- & td img{width:3em;height:3em}
- & td:nth-child(4){width:100%;font-weight:600;color:#101722;font-size:1em}
- & td:is(:nth-child(6),:nth-child(7)):before{content:'•';margin:0 .5em}
- & td:last-child{right:.55em}
+ & .servicePart{width:100%;font-weight:500;font-size:1em;padding:0 0 .4em}
+ & td:is(:nth-child(4),:nth-child(5)):before{content:'•';margin:0 .5em}
+ & td:last-child{position:absolute;top:50%;transform:translateY(-50%);right:.55em}
  & td button{font-size:1.05em;color:white;background:#06448d;border:none;padding:.6em .7em}
  & td button:hover{color:white;background:#003b8e}
  }

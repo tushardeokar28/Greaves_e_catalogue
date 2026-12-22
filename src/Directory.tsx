@@ -82,7 +82,7 @@ export default function Directory({initial,back,catalog,add}:Props){
  {mobile?<div className="dheadline"><b>Greaves {model.code} Diesel Engine</b><p>{primary?'10 kVA Prime Genset • CPCB-II Compliant':model.label+' • Demo preview'}</p></div>:<>
  <p>{model.stage}　→　{model.label}　→　Engine Model: {model.code}</p>
  <div className="dtitle"><b>Greaves {model.code} {primary?'Single-Cylinder Diesel Engine (10 kVA Prime Genset)':model.label}</b><span>{primary?'ACTIVE CATALOG • CPCB-II COMPLIANT':'DEMO PREVIEW'}</span></div></>}
- <div className="dtools"><button onClick={()=>catalog(model.code)}><Settings/>View Parts Catalog{!mobile&&' / Exploded Diagrams'}</button>
+ <div className="dtools"><button onClick={()=>catalog(model.code,1)}><Settings/>View Parts Catalog{!mobile&&' / Exploded Diagrams'}</button>
  <button onClick={()=>{showSpec(true);modal.current?.showModal()}}><FileText/>{mobile?'Technical Specs':'Technical Specifications'}</button>
  <button onClick={()=>exportPDF(plates(false),true)}><BookOpen/>{!mobile&&'Service & Parts '}Manual (PDF)</button>
  <button onClick={()=>{showSpec(false);modal.current?.showModal()}}><ClipboardList/>{!mobile&&'Common '}Service Kits</button></div>
@@ -94,10 +94,10 @@ export default function Directory({initial,back,catalog,add}:Props){
  </dl>:details}</div>
  </div>
  <div className="dquick"><b>QUICK ACCESS SERVICE PARTS FOR {model.code}</b><p>Common {!mobile&&'Maintenance & '}Service Parts for {model.code}</p>
- <table><thead><tr>{['Sr.','Part No.','Thumbnail','Part Name','Category','Stock','MRP (INR)','Actions'].map(h=><th key={h}>{h}</th>)}</tr></thead>
- <tbody>{parts.map((p,i)=><tr key={p.key}><td>{i+1}</td><td>{p.code}</td><td><img src={i?p.image:'/order-air.png'} alt=""/></td><td>{mobile&&p.code+" • "}{i?p.name:'Cleaner Assembly Plastic Engine Air (Dry Type)'}</td>
+ <table><thead><tr>{['Sr.','Parts','Category','Stock','MRP (INR)','Actions'].map(h=><th key={h}>{h}</th>)}</tr></thead>
+ <tbody>{parts.map((p,i)=><tr key={p.key}><td>{i+1}</td><td className="servicePart">{i?p.name:'Cleaner Assembly Plastic Engine Air (Dry Type)'}<small>{p.code}</small></td>
  <td>{i===0?'Intake':i===4?'Fuel System':'Cylinder Head'}</td><td>In Stock ({p.stock})</td><td>₹{p.price?.toLocaleString('en-IN',{minimumFractionDigits:2})}</td>
- <td><button onClick={()=>add(p.key)}><ShoppingCart/>{mobile||i?'Add':'Add to Order'}</button></td></tr>)}</tbody></table>
+ <td><button aria-label="Add to Cart" onClick={()=>add(p.key)}><ShoppingCart/><span role="tooltip">Add to Cart</span></button></td></tr>)}</tbody></table>
  <button onClick={()=>catalog(model.code,primary?1:undefined)}>View All Parts for {model.code} <ArrowRight/></button></div>
  <dialog ref={modal}><button aria-label="Close" onClick={()=>modal.current?.close()}><X/></button><b>{spec?'Technical Specifications':'Common Service Kits'} • {model.code}</b>
  {spec?details:plates(false).filter(p=>[1,7,14].includes(p.n)).map(p=><div key={p.n}>{p.name} <button onClick={()=>{modal.current?.close();add(p.name)}}><ShoppingCart/>Add assembly</button></div>)}</dialog>

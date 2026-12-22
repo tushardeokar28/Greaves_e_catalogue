@@ -67,7 +67,7 @@ function ResetForm({ initial, back }: { initial: string; back: () => void }) {
         Enter your registered Dealer ID or Email address. We'll send you
         verification instructions and a link to reset your password.
       </p>
-      <label htmlFor="reset-id">Dealer / User ID or Email</label>
+      <label htmlFor="reset-id">Username</label>
       <div className="field">
         <User />
         <input
