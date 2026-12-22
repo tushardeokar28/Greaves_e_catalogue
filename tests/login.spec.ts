@@ -704,6 +704,7 @@ test('downloads directory',async({page})=>{
  for(const width of [320,390,768,1024,1025,1366,1920]){
   await page.setViewportSize({width,height:900})
   await expect(area.locator('tbody tr')).toHaveCount(width<=1024?6:10)
+  await expect(area.locator('td[data-label="Modified On"]').first()).toHaveText('16-Dec-2026')
   await expect(area.locator('input[type=search]')).toHaveCount(1)
   expect(await area.locator('form').evaluate(el=>Array.from(el.children).every(c=>c.getBoundingClientRect().top===el.children[0].getBoundingClientRect().top))).toBe(true)
   expect.soft(await page.evaluate(()=>document.documentElement.scrollWidth),String(width)).toBe(width)

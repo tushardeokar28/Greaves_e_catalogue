@@ -11,14 +11,16 @@ const samples:[string,string,number,string,string,string,string][]=[
  ['APB 125','125',0,'125kVA Engine & Canopy Spares List','1.8','08-Oct','2.9 MB'],
  ['Heavy Duty Genset','320-500',1,'Heavy Duty Diesel Engine Overhaul & Calibration Guide','3.5','26-Sep','12.1 MB']
 ]
+const modifiedDates=["16-Dec","09-Dec","02-Dec","24-Nov","15-Nov","11-Nov","29-Oct","20-Oct","13-Oct","01-Oct"]
 export const resources=samples.map(([model,rating,kind,title,version,date,size],i)=>({
- id:i+1,model,rating:rating+' kVA',kind,title,version,date:date+'-2026',modifiedOn:null as string|null,size,emission:i===5?'CPCB-IV+':'CPCB-II',language:'English',sku:i===0?'P21109060047':'APB-'+(1001+i)
+ id:i+1,model,rating:rating+' kVA',kind,title,version,date:date+'-2026',modifiedOn:modifiedDates[i]+'-2026',size,emission:i===5?'CPCB-IV+':'CPCB-II',language:'English',sku:i===0?'P21109060047':'APB-'+(1001+i)
 }))
 // Mock revisions for the directory until the document library is connected.
 ;[46,36,23,18,15].forEach((length,kind)=>{
  for(let i=0;i<length;i++){
   const base=resources[i%10],id=resources.length+1
-  resources.push({...base,id,kind,title:base.model+' '+types[kind]+' — Edition '+(1+Math.floor(i/10)),sku:'APB-'+(1000+id),date:base.date.slice(0,7)+(2025-Math.floor(i/20)),language:i%4===3?'Hindi':'English'})
+  const year=2025-Math.floor(i/20)
+  resources.push({...base,id,kind,title:base.model+' '+types[kind]+' — Edition '+(1+Math.floor(i/10)),sku:'APB-'+(1000+id),date:base.date.slice(0,7)+year,modifiedOn:base.modifiedOn.slice(0,7)+year,language:i%4===3?'Hindi':'English'})
  }
 })
 export type Resource=typeof resources[number]

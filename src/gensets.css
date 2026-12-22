@@ -26,7 +26,6 @@
  & .gcards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--space);margin-top:var(--space)}
  & .gcards button{position:relative;margin:0;flex-direction:column;justify-content:center;gap:.3em;padding:.65em;min-width:0}
  & .gcards button:hover{border-color:#778da9;box-shadow:0 4px 10px #162b4826}
- & .gcards svg{position:absolute;left:.8em;top:.75em;color:#cf1519;width:1.4em;height:1.4em}
  & .gcards img{height:6.35vw;width:75%;object-fit:contain}
  & .gcards span{display:block;font-size:.87em;color:#526077;margin-top:.12em}
  & .gmore,& [role=status]{text-align:center;margin:1.3em 0;color:#566479}
@@ -53,7 +52,6 @@
  & .gcards{grid-template-columns:repeat(2,minmax(0,1fr))}
  & .gcards button{flex-direction:row;text-align:left;gap:1em;justify-content:start;padding:1em 1.6em}
  & .gcards img{height:12vw;width:36%}
- & .gcards svg{left:.45em;top:.5em;width:1em}
  & thead,td:first-child{display:none}
  & table,tbody{display:block}
  & tr{display:grid;grid-template-columns:5em 1fr 1fr;gap:.45em;padding:1em;border-top:var(--edge);align-items:center}

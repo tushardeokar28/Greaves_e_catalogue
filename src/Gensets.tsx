@@ -1,5 +1,5 @@
 import {useState,useSyncExternalStore,type ReactNode} from 'react'
-import {ArrowRight,ArrowUpDown,Award,ChevronLeft,ChevronRight,Download,LayoutGrid,List,Search,Settings} from 'lucide-react'
+import {ArrowRight,ArrowUpDown,ChevronLeft,ChevronRight,Download,LayoutGrid,List,Search,Settings} from 'lucide-react'
 import './gensets.css'
 
 const compact=matchMedia('(max-width:900px)')
@@ -80,7 +80,7 @@ export default function Gensets({home,categories,renderIndex}:Props){
  <td>{start+i+1}</td><td><img src={m.image} alt=""/></td><td><b>{m.name}</b></td><td>{m.engine}</td><td>{m.capacity}</td><td>CPCB-II</td><td>{m.enclosure}</td>
  <td>{m.plates} Assembly Plates</td><td><span>{m.k===10?'Active Catalog':'Demo Preview'}</span></td><td><button><Settings/>View Parts Catalog</button></td></tr>)}</tbody></table>
  </div>:<>
- <div className="gcards">{cards.map(m=><button key={m.name} onClick={()=>open(m)}><Award/><img src={m.image} alt=""/><div><b>{m.name}</b><span>CPCB-II · {m.enclosure}</span></div></button>)}</div>
+ <div className="gcards">{cards.map(m=><button key={m.name} onClick={()=>open(m)}><img src={m.image} alt=""/><div><b>{m.name}</b><span>CPCB-II · {m.enclosure}</span></div></button>)}</div>
  {cards.length<results.length&&<div className="gmore">Showing {cards.length} of {results.length} Models　•　<button onClick={()=>expand(true)}>Load More <ArrowRight/></button></div>}
  </>}
  </div>
