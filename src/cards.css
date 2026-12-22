@@ -22,7 +22,6 @@
   & thead th:not(:first-child),& thead td:first-child,&[data-filters=false] thead tr:nth-child(2){display:none}
   & thead td input{max-width:100%}
  }
- .portal .parts .resultCards tbody td:nth-child(5){order:-1;grid-column:1/-1;font-weight:600}
 }
 @media screen and (max-width:650px){
  .portal .resultCards table tbody{grid-template-columns:minmax(0,1fr);padding:8px}

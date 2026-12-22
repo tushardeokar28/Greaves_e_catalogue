@@ -1,15 +1,19 @@
 .portal .parts{
  margin-top:var(--gap);font-size:clamp(13px,.97vw,21px);color:#435063;
  & form,.partTable{background:white;border:1px solid #bbc4ce;border-radius:.8em;overflow:hidden}
- & form{box-shadow:0 3px 8px #17284320}
- & button,.partHead,.skuLine,.sku,.partBar,.partBar div,.partBar label,.skuLine label{display:flex;align-items:center;gap:.55em}
+ & form{overflow:visible;box-shadow:0 3px 8px #17284320}
+ & button,.partHead,.skuLine,.sku,.partBar,.partBar label,.skuLine label{display:flex;align-items:center;gap:.55em}
  & button{justify-content:center;font-weight:500}
- & .partHead{background:#4c5563;color:white;padding:.68em 1.05em;font-size:1.09em;font-weight:500}
+ & .partHead{border-radius:.7em .7em 0 0;background:#4c5563;color:white;padding:.68em 1.05em;font-size:1.09em;font-weight:500}
  & .partHead span{background:#e3ebf6;color:#293544;border-radius:2em;padding:.15em .7em;font-size:.8em}
  & .partHead button{margin-left:auto;font-size:.9em}
  & .partBody{padding:2em 1em}
  & .skuLine{gap:1.4em;color:#10151d}
- & .sku{width:49%;padding:0 .8em;color:#536074}
+ & #skuOptions{position:absolute;z-index:10;top:calc(100% + 5px);inset-inline:-1px;max-height:15em;overflow:auto;background:white;border:1px solid #bbc4ce;border-radius:.5em;box-shadow:0 5px 14px #15284520}
+ & #skuOptions li{display:flex;gap:1em;padding:.65em .85em;cursor:pointer}
+ & #skuOptions b{color:#103965;min-width:7em}
+ & #skuOptions li:hover,& #skuOptions [aria-selected=true]{background:#edf5ff}
+ & .sku{position:relative;width:49%;padding:0 .8em;color:#536074}
  & .sku input{min-width:0;flex:1;height:100%;outline:none}
  & .sku,.partFields>*,select{border:1px solid #748197;border-radius:.55em;height:2.9em;min-width:0}
  & .partFields>*,select{padding:0 .75em;background:white;color:#445164}
@@ -25,9 +29,6 @@
  & button:hover:not(:disabled){box-shadow:inset 0 0 0 100px #5099ef25}
  & .partBar{margin:2.25em 0 1.7em;flex-wrap:wrap}
  & .partBar button{padding:0 1em}
- & .partBar div{gap:0}
- & .partBar div button{padding:0 .7em;border-color:#a8b2c0;border-radius:.5em 0 0 .5em}
- & .partBar div button+button{border-radius:0 .5em .5em 0;border-left:none}
  & [aria-pressed=true]{background:#e7edf7}
  & .partBar span{margin-left:auto}
  & .partBar select{height:2.45em}
@@ -36,12 +37,14 @@
  & table{width:100%;font-size:max(10px,.78em);color:#141921;white-space:nowrap}
  & td,th{border:1px solid #dce1e8;padding:.65em;text-align:left}
  & th{background:#f5f6f8;font-weight:500;padding-block:.9em}
- & .dense td{padding:.25em}
+ & .partTable th:nth-child(2){width:1%;white-space:nowrap}
+ @media(max-width:1024px){& .serialBlank{display:none}}
  & td label{display:block;position:relative}
  & td svg{position:absolute;top:.48em;left:.5em;pointer-events:none;color:#657184}
  & td input:not([type=checkbox]){width:100%;min-width:2.8em;height:2.25em;border:1px solid #adb8c7;border-radius:.38em;padding:0 .3em}
- & td input[type=date]{min-width:7em}
- & td input[type=date]:invalid::-webkit-datetime-edit{visibility:hidden}
+ & button.resultLink{display:block;text-align:left;color:#004497;text-decoration:underline;text-underline-offset:.18em}
+ & button.resultLink:hover{color:#002d66}
+ & .resultCode{display:block;padding:0;margin:0;margin-top:.3em;color:#52647c;font-size:.94em;font-weight:400}
  & td label:focus-within svg{display:none}
  & .partEmpty{text-align:center;padding:3em .5em}
  & .partEmpty img{width:min(13.5em,65%);margin:0 auto 1em}

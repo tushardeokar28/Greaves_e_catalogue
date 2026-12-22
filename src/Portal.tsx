@@ -314,7 +314,7 @@ export default function Portal({ logout: signOut }: { logout: () => void }) {
             </button>
           ))}
         </div>
-        {method===2 ? <PartSearch add={addToCart}/> : <>
+        {method===2 ? <PartSearch add={addToCart} openDiagram={()=>{navigateIndex(true);setTarget({frame:false,n:1})}}/> : <>
         <form
           className="finder"
           onSubmit={(e) => {

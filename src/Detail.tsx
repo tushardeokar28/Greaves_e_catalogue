@@ -1,5 +1,6 @@
 import {useEffect,useLayoutEffect,useId,useRef,useState} from 'react'
-import {BookOpen,ChevronLeft,ChevronRight,Download,Hand,Mail,Maximize,FileSpreadsheet,FileText,ChevronDown,RotateCw,Search,ShoppingCart,Star,ZoomIn,ZoomOut,Eye,X} from 'lucide-react'
+import DiagramSnip from './DiagramSnip'
+import {Crop,BookOpen,ChevronLeft,ChevronRight,Download,Move,Mail,Maximize,FileSpreadsheet,FileText,ChevronDown,RotateCw,Search,ShoppingCart,Star,ZoomIn,ZoomOut,Eye,X} from 'lucide-react'
 import './detail.css'
 import {Copy,Check} from 'lucide-react'
 import {replacements} from './replacements'
@@ -126,6 +127,7 @@ export default function Detail({category,initialRef,plate,total,navigate,index,s
  const [qty,quantity]=useState<number[]>(parts.map(r=>r.qty))
  const [zoom,scale]=useState(1)
  const [offset,move]=useState([0,0])
+ const [snipping,snip]=useState(false)
  const [pan,togglePan]=useState(false)
  const [pins,togglePins]=useState(true)
  const [exporting,setExporting]=useState(false)
@@ -195,7 +197,7 @@ export default function Detail({category,initialRef,plate,total,navigate,index,s
  const checked=visible.length>0&&visible.every(r=>selected.includes(r.ref))
  const key=(r:Item)=>r.code+' · '+r.note
  const order=(list:Item[])=>add(list.map(r=>key(r)+' × '+qty[r.ref-1]))
- function reset(){move([0,0]);scale(1);togglePan(false)}
+ function reset(){snip(false);move([0,0]);scale(1);togglePan(false)}
  function stepper(r:Item){
  const change=(d:number)=>quantity(qty.map((n,i)=>i===r.ref-1?Math.max(1,n+d):n))
  return <span className="step"><button aria-label={'Decrease '+r.ref} onClick={()=>change(-1)}>−</button>{qty[r.ref-1]}<button aria-label={'Increase '+r.ref} onClick={()=>change(1)}>+</button></span>
@@ -225,14 +227,36 @@ export default function Detail({category,initialRef,plate,total,navigate,index,s
  <div className="viewer" ref={viewer}>
  <div className="rowbar"><b className="compactTitle">Technical Diagram{intake&&' (Hotspots 1–7)'}</b>
  <div className="diagramZoom" role="group" aria-label="Diagram zoom">
-  <button aria-label="Zoom out" disabled={zoom<=1} onClick={()=>scale(zoom-.25)}><ZoomOut/></button>
+  <button aria-label="Zoom out" disabled={zoom<=1} onClick={()=>{
+   const ratio=(zoom-1.25)/(zoom-1)
+   move(offset.map(value=>value*ratio))
+   if(zoom===1.25)togglePan(false)
+   scale(zoom-.25)
+  }}><ZoomOut/></button>
   <output aria-label="Zoom level">{Math.round(zoom*100)}%</output>
   <button aria-label="Zoom in" disabled={zoom>=4} onClick={()=>scale(zoom+.25)}><ZoomIn/></button>
  </div>
- <button aria-label="Pan" aria-pressed={pan} onClick={()=>togglePan(!pan)}><Hand/></button>
  <button aria-label="Fullscreen" onClick={()=>document.fullscreenElement?document.exitFullscreen():viewer.current?.requestFullscreen()}><Maximize/></button>
- <button aria-label="Reset view" title="Reset view" onClick={reset}><RotateCw/><span>Reset</span></button>{intake&&<button aria-label="Toggle hotspots" title="Toggle hotspots" aria-pressed={pins} onClick={()=>{setPreview(undefined);togglePins(!pins)}}><Eye/><span>Toggle</span></button>}</div>
- <div className="canvas" style={{touchAction:pan?'none':'auto',cursor:pan?'grab':'auto'}} onPointerDown={e=>{if(pan){drag.current=[e.clientX-offset[0],e.clientY-offset[1]];e.currentTarget.setPointerCapture(e.pointerId)}}} onPointerMove={e=>{if(pan&&e.currentTarget.hasPointerCapture(e.pointerId))move([e.clientX-drag.current[0],e.clientY-drag.current[1]])}}>
+ <button aria-label="Reset view" title="Reset view" onClick={reset}><RotateCw/><span>Reset</span></button>{intake&&<button aria-label="Toggle hotspots" title="Toggle hotspots" aria-pressed={pins} onClick={()=>{setPreview(undefined);togglePins(!pins)}}><Eye/><span>Toggle</span></button>}
+ {(intake||plate.image)&&<button aria-label="Snip diagram" title={snipping?'Cancel snip':'Snip diagram'} aria-pressed={snipping} onClick={()=>{togglePan(false);setPreview(undefined);snip(!snipping)}}><Crop/></button>}
+ {(intake||plate.image)&&<button aria-label="Pan / Move" title={zoom===1?'Zoom in to pan':'Pan / Move'} disabled={zoom===1} aria-pressed={pan}
+  onClick={()=>{snip(false);setPreview(undefined);togglePan(!pan)}}><Move/></button>}
+ <button className="closeFullscreen" aria-label="Close fullscreen" title="Close fullscreen" onClick={()=>document.exitFullscreen()}><X/></button></div>
+ <div className="canvas" data-panning={pan}
+  onPointerDown={e=>{
+   if(!pan||!e.isPrimary||e.button!==0)return
+   drag.current=[e.clientX-offset[0],e.clientY-offset[1]]
+   e.currentTarget.setPointerCapture(e.pointerId)
+  }}
+  onPointerMove={e=>{
+   if(!pan||!e.currentTarget.hasPointerCapture(e.pointerId))return
+   const image=e.currentTarget.firstElementChild!
+   const limit=(size:number,delta:number)=>{
+    const edge=size*(zoom-1)/2
+    return Math.max(-edge,Math.min(edge,delta))
+   }
+   move([limit(image.clientWidth,e.clientX-drag.current[0]),limit(image.clientHeight,e.clientY-drag.current[1])])
+  }}>
  <div style={{transform:'translate('+offset[0]+'px,'+offset[1]+'px) scale('+zoom+')'}}>
  {intake?<svg viewBox="0 0 900 720" aria-label="Air intake assembly">
  <defs><clipPath id="drawing"><path d="M0 0H900V265H418V720H0Z"/></clipPath></defs>
@@ -244,7 +268,8 @@ export default function Detail({category,initialRef,plate,total,navigate,index,s
  <rect x="-19" y="-19" width="38" height="38" rx="7" stroke={pins?'#b5c3d5':'white'} fill={pins&&highlighted(r.ref)?(selected.includes(r.ref)?'#004497':'#2877bc'):'white'}/>
  {pins&&<text textAnchor="middle" y="8" fontSize="23" fill={highlighted(r.ref)?'white':'#18365d'}>{r.ref}</text>}</g>)}</svg>:plate.image?<img draggable={false} src={plate.image} alt={name}/>:<p>Illustration unavailable.</p>}
  </div>
- {intake&&card&&pins&&<div className="callout" onPointerEnter={()=>window.clearTimeout(hideTimer.current)} onPointerLeave={hidePreview}>
+ {snipping&&<DiagramSnip close={()=>snip(false)}/>}
+ {!snipping&&!pan&&intake&&card&&pins&&<div className="callout" onPointerEnter={()=>window.clearTimeout(hideTimer.current)} onPointerLeave={hidePreview}>
   {favorite(key(card))}<b>REF {card.ref} • {card.code}</b>
   <p>{card.name}</p>
   <span data-stock={stock(card)}>{stock(card)} · {money(card.price)}</span>

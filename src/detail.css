@@ -31,7 +31,13 @@
  & .canvas{overflow:hidden;position:relative;padding:2% 5% 1%;user-select:none}
  & .canvas>div:first-child>svg,.canvas img{width:100%;height:auto}
  & .canvas g{cursor:pointer}
+ & .canvas[data-panning=true]{touch-action:none;cursor:grab}
+ & .canvas[data-panning=true]:active{cursor:grabbing}
+ & .canvas[data-panning=true]>div{pointer-events:none}
  & .canvas g[aria-hidden=true]{pointer-events:none}
+ & .viewer:not(:fullscreen) .rowbar button.closeFullscreen{display:none}
+ & .viewer:fullscreen .rowbar{position:relative;padding-right:4.5em}
+ & .viewer:fullscreen .closeFullscreen{position:absolute;right:1em;top:1em}
  & .viewer:fullscreen .canvas{width:min(100%,100vh);margin:auto}
  & .callout{position:absolute;right:10%;top:43%;width:min(41%,291px);border:1px solid #bdc8d7;padding:.8em;font-size:.96em}
  & .callout p{text-transform:uppercase;margin:.45em 0}
@@ -214,4 +220,11 @@
   & .viewer .rowbar{gap:.35em}
   & .viewer .rowbar button:not(.trail button){padding:.48em}
  }
+}
+
+.portal .detail .diagramSnip{
+ position:absolute;inset:0;cursor:crosshair;touch-action:none;overflow:hidden;
+ background:#10284724;box-shadow:inset 0 0 0 2px #15539c;
+ & div{position:absolute;outline:2px solid #15539c;box-shadow:0 0 0 100vmax #10284765;pointer-events:none}
+ & span{position:absolute;bottom:1em;left:50%;transform:translateX(-50%);white-space:nowrap;background:#102847;color:white;padding:.5em .8em;border-radius:.45em;font-size:12px;pointer-events:none}
 }
