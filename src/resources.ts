@@ -12,7 +12,7 @@ const samples:[string,string,number,string,string,string,string][]=[
  ['Heavy Duty Genset','320-500',1,'Heavy Duty Diesel Engine Overhaul & Calibration Guide','3.5','26-Sep','12.1 MB']
 ]
 export const resources=samples.map(([model,rating,kind,title,version,date,size],i)=>({
- id:i+1,model,rating:rating+' kVA',kind,title,version,date:date+'-2026',size,emission:i===5?'CPCB-IV+':'CPCB-II',language:'English',sku:i===0?'P21109060047':'APB-'+(1001+i)
+ id:i+1,model,rating:rating+' kVA',kind,title,version,date:date+'-2026',modifiedOn:null as string|null,size,emission:i===5?'CPCB-IV+':'CPCB-II',language:'English',sku:i===0?'P21109060047':'APB-'+(1001+i)
 }))
 // Mock revisions for the directory until the document library is connected.
 ;[46,36,23,18,15].forEach((length,kind)=>{

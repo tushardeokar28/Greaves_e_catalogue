@@ -151,7 +151,7 @@ export default function Portal({ logout: signOut }: { logout: () => void }) {
   const stars=saved.items
   useEffect(()=>{localStorage.setItem(storageKey,JSON.stringify(saved))},[saved])
   function logout(){
-    if(saved.clear)localStorage.setItem(storageKey,JSON.stringify({version:2,items:[],folders:[],clear:true}))
+    if(saved.clear)localStorage.setItem(storageKey,JSON.stringify({version:3,items:[],clear:true}))
     signOut()
   }
   function addToCart(items:string|string[]){
