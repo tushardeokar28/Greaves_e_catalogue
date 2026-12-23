@@ -29,6 +29,13 @@
  & button:hover:not(:disabled){box-shadow:inset 0 0 0 100px #5099ef25}
  & .partBar{margin:2.25em 0 1.7em;flex-wrap:wrap}
  & .partBar button{padding:0 1em}
+ & .partsExport{position:relative;color:#003b8e}
+ & .partsExport summary{display:flex;align-items:center;gap:.5em;border:1px solid currentColor;border-radius:.55em;height:2.45em;padding:0 .75em;cursor:pointer;font-weight:500}
+ & .partsExport summary::-webkit-details-marker{display:none}
+ & .partsExport[open] summary{background:#edf4ff}
+ & .partsExport[open] summary svg:last-child{transform:rotate(180deg)}
+ & .partsExport>div{position:absolute;top:calc(100% + 5px);left:0;z-index:10;min-width:100%;background:white;border:1px solid #c7cfdb;border-radius:.55em;padding:.25em;box-shadow:0 4px 14px #14274322}
+ & .partsExport>div button{border:0;justify-content:flex-start;color:#152842;width:100%;padding:0 .7em;min-height:36px}
  & [aria-pressed=true]{background:#e7edf7}
  & .partBar span{margin-left:auto}
  & .partBar select{height:2.45em}

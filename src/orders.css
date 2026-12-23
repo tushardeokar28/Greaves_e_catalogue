@@ -30,7 +30,10 @@
  & .orderHeading>b{white-space:nowrap}
  & .orecent [aria-pressed=true]{box-shadow:inset 4px 0 #377ae1;background:#eef6ff}
  & .orecent small{font-size:.9em;color:#506075}
- & .ometa > span{color:#526074}
+ & .otop input[type="search"]:focus{outline:none;box-shadow:none}
+ & .otop label:focus-within{border-color:#004497;box-shadow:0 0 0 2px #00449724}
+ & .orderInfo{display:flex;align-items:baseline;flex-wrap:wrap;gap:.15em .5em}
+ & .orderInfo span{color:#526074}
  & .omore{display:none}
  & .ometa{padding-bottom:1em;border-bottom:var(--edge)}
  & .oactions{margin-left:auto;flex-wrap:nowrap;gap:.45em}
@@ -71,7 +74,7 @@
  & .omore{display:block}
  & .otop label:first-of-type{flex:1;min-width:min(18em,100%)}
  & .ometa b{font-size:1.25em}
- & .ometa > span{order:1;width:100%}
+ & .orderInfo{flex-direction:column;line-height:1.25}
  & .oproduct{align-items:start}
  & .oproduct img{width:23%}
  & .oitems{max-height:none;border:none}

@@ -1,8 +1,13 @@
 import {useState,useSyncExternalStore,type ReactNode} from 'react'
-import {ArrowRight,ArrowUpDown,ChevronLeft,ChevronRight,Download,LayoutGrid,List,Search,Settings} from 'lucide-react'
+import {Ellipsis,ArrowRight,ArrowUpDown,ChevronLeft,ChevronRight,Download,LayoutGrid,List,Search,Settings} from 'lucide-react'
 import './gensets.css'
 
 const compact=matchMedia('(max-width:900px)')
+const phone=matchMedia('(max-width:600px)')
+function subscribePhone(fn:()=>void){
+ phone.addEventListener('change',fn)
+ return ()=>phone.removeEventListener('change',fn)
+}
 function subscribe(fn:()=>void){
  compact.addEventListener('change',fn)
  return ()=>compact.removeEventListener('change',fn)
@@ -33,6 +38,7 @@ async function download(items:typeof models){
 }
 type Props={home:()=>void,categories:()=>void,renderIndex:(name:string,back:()=>void)=>ReactNode}
 export default function Gensets({home,categories,renderIndex}:Props){
+ const collapseRatings=useSyncExternalStore(subscribePhone,()=>phone.matches)
  const mobile=useSyncExternalStore(subscribe,()=>compact.matches)
  const [query,search]=useState('')
  const [rating,filter]=useState(0)
@@ -50,6 +56,15 @@ export default function Gensets({home,categories,renderIndex}:Props){
  const pages=Math.max(1,Math.ceil(results.length/limit))
  const cards=results.slice(0,more?results.length:mobile?14:24)
  function reset(){go(0);expand(false)}
+ const ratingButtons=ratings.map((r,i)=><button key={r} aria-pressed={rating===i} onClick={e=>{
+  filter(i)
+  reset()
+  const menu=e.currentTarget.closest('details')
+  if(menu){
+   menu.open=false
+   menu.querySelector('summary')?.focus()
+  }
+ }}>{r}</button>)
  function open(m:typeof models[number]){
   select(m)
   window.scrollTo(0,0)
@@ -58,11 +73,27 @@ export default function Gensets({home,categories,renderIndex}:Props){
  return <div className="gensets" role="main">
  <div className="gpath">{mobile&&<><button onClick={home}>Home</button>/</>}<button onClick={categories}>Engine Parts Search</button><ChevronRight/><button onClick={categories}>APB Diesel Generator</button><ChevronRight/> CPCB-II</div>
  <div className="gpanel">
- <div className="gtitle"><h1>CPCB-II Diesel Gensets</h1><span>({models.length} Models Available)</span>
+ <div className="gtitle"><h1>CPCB-II Diesel Gensets</h1><span>({models.length} Models Available)</span>{collapseRatings&&rating>0&&<span className="activeRating">{ratings[rating]}</span>}
  <label><Search/><input type="search" aria-label="Search genset model" placeholder="Search genset model..." value={query} onChange={e=>{search(e.target.value);reset()}}/></label></div>
  <div className="gtools">
- <div className="gmodes"><button aria-pressed={!list} onClick={()=>setList(false)}><LayoutGrid/>Grid View</button><button aria-pressed={list} onClick={()=>setList(true)}><List/>List View</button></div>
- <div className="gratings">{ratings.map((r,i)=><button key={r} aria-pressed={rating===i} onClick={()=>{filter(i);reset()}}>{r}</button>)}</div>
+ <div className="gmodes"><button aria-label="Grid View" title="Grid View" aria-pressed={!list} onClick={()=>setList(false)}><LayoutGrid/>{!collapseRatings&&"Grid View"}</button><button aria-label="List View" title="List View" aria-pressed={list} onClick={()=>setList(true)}><List/>{!collapseRatings&&"List View"}</button></div>
+ <div className="gratings">
+  {ratingButtons[0]}
+  {collapseRatings?<>
+  <details className="ratingMenu" onBlur={e=>{
+   if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false
+  }} onKeyDown={e=>{
+   if(e.key==='Escape'){
+    e.currentTarget.open=false
+    e.currentTarget.querySelector('summary')?.focus()
+   }
+  }}>
+   <summary aria-label="More ratings"><Ellipsis/></summary>
+   <div>{ratingButtons.slice(1)}</div>
+  </details>
+
+  </>:ratingButtons.slice(1)}
+ </div>
  <label><ArrowUpDown/><select aria-label="Sort capacity" value={Number(reverse)} onChange={e=>{sort(e.target.value==='1');reset()}}>
  <option value="0">Capacity (Low to High)</option><option value="1">Capacity (High to Low)</option></select></label>
  <button disabled={!results.length} onClick={()=>{fail(false);download(results).catch(()=>fail(true))}}><Download/>Export Directory (Excel)</button>

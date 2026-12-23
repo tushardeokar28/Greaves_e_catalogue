@@ -1,7 +1,7 @@
 import {useRef,useState,useSyncExternalStore} from 'react'
 import {Star,Search,Folder,Download,Trash2,LayoutGrid,List,ShoppingCart,X} from 'lucide-react'
 import {plates} from './Plates'
-import {components,demo} from './cartData'
+import {components,demo,plateLines} from './cartData'
 import './favorites.css'
 
 export type Target={n:number,frame:boolean,ref?:number}
@@ -26,8 +26,8 @@ export function initialSaved():Saved{
  return {...saved,version:4,items:[...new Set([...saved.items,...defaults])]}
 }
 function item(key:string){
- const part=components.find(r=>r.key===key)
- const plate=assemblies.find(p=>p.name===key)??assemblies[(part?.n??1)-1]
+ const part=plateLines.find(r=>r.key===key)??components.find(r=>r.key===key)
+ const plate=assemblies.find(p=>p.name===key)??assemblies.find(p=>p.n===part?.n&&(p.type==='Frame')===!!part.frame)??assemblies[0]
  const target={n:plate.n,frame:plate.type==='Frame',ref:part?.ref}
  return {key,plate:part?{...plate,image:part.image}:plate,target,component:!!part,name:part?.name??plate.name,number:part?.code??'Plate '+String(plate.n).padStart(2,'0')}
 }

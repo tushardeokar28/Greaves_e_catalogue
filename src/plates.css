@@ -3,7 +3,7 @@
  & .platePath,.exports,.plateTop,.plateViews,.plateSearch,label,.plateTags,.plateFoot,summary,details button,.loadPlates{display:flex;align-items:center;gap:.7em}
  & .platePath,.plateTop{justify-content:space-between}
  & .platePath{background:white;border-bottom:var(--edge);padding:.8em 1.7vw;color:#053776}
- & .platePath span,.plateTags span,.plateSearch span,details small{display:inline-block;border-radius:99px;background:#ecf0f5;font-size:.9em;padding:.26em .72em;white-space:nowrap}
+ & .platePath span,.plateTags span,.plateCount,details small{display:inline-block;border-radius:99px;background:#ecf0f5;font-size:.9em;padding:.26em .72em;white-space:nowrap}
  & .platePath span{margin-top:1em;border:1px solid #d5dfeb}
  & .exports button,.plateViews button,label,.loadPlates{display:flex;align-items:center;gap:.5em;border:var(--edge);background:white;border-radius:.55em;padding:.57em .8em;white-space:nowrap}
  & .plateLayout{display:grid;grid-template-columns:20vw minmax(0,1fr);gap:1.7vw;padding:2.2vw 1.7vw}
@@ -25,17 +25,20 @@
  & details small,.plateTags button,.plateFoot span{margin-left:auto}
  & details [aria-pressed=true] small{background:#2267d8;color:white}
  & details [aria-pressed=true],.plateViews [aria-pressed=true],.loadPlates{background:#eef5ff;color:#003b8e}
- & .plateTop{align-items:start;flex-wrap:wrap}
+ & .plateTop{align-items:center;flex-wrap:wrap}
  & h1{font-size:1.66em;margin:0}
- & .plateTop p{margin-top:.5em}
+ & .plateHeading{display:flex;align-items:center;flex-wrap:wrap;gap:.5em .8em}
+ & .plateHeading .plateCount{margin:0;font-weight:500;color:#344b68}
  & .plateViews{gap:0}
  & .plateViews button{border-radius:0}
  & .plateViews button:first-child{border-radius:.5em 0 0 .5em}
  & .plateViews button:last-child{border-radius:0 .5em .5em 0}
  & .plateSearch{margin:1.5em 0 2em;flex-wrap:wrap}
  & .plateSearch label:first-child{flex:1;min-width:12em;margin-right:4%}
- & select{font-weight:500;color:#091728;field-sizing:content}
- & .plateGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
+ & .plateSearch label.plateSelect{position:relative;padding:0}
+ & .plateSelect span{position:absolute;left:.8em;display:flex;align-items:center;gap:.4em;pointer-events:none}
+ & .plateSelect select{font-weight:500;color:#091728;padding:.57em .6em .57em 5.6em;cursor:pointer;outline:none;min-width:0;border-radius:inherit}
+ & .plateGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gap)}
  & .plateCard{padding:1em;display:flex;flex-direction:column;gap:.8em}
  & .plateCard:hover{box-shadow:0 4px 12px #11345918}
  & .plateTags{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.55em;min-height:2.65em}
@@ -60,7 +63,7 @@
  & button:hover{color:#1c66bd}
 }
 @media(min-width:901px) and (max-width:1250px){
- .plates .plateGrid:not(.plateList){grid-template-columns:repeat(3,minmax(0,1fr))}
+
  .plates .plateLayout{grid-template-columns:225px minmax(0,1fr)}
  .plates .platePath,.plates .plateList .plateCard{flex-wrap:wrap}
 }
@@ -75,8 +78,16 @@
  & .plateSearch{font-size:.92em;margin:1.2em 0;gap:.7em}
  & .plateSearch label{padding:.6em;gap:.3em}
  & .plateSearch label:first-child{flex-basis:100%;margin:0}
- & .plateSearch span{margin-left:auto}
- & .plateGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ & .plateSearch .plateSelect{flex:1}
+ & .plateSelect select{width:100%}
+ & .platePath .plateHeading{margin:.7em 0;gap:.4em}
+ & .platePath .plateHeading h1{margin:0}
+ @media(max-width:480px){
+  & .plateSelect span{font-size:0;left:7px}
+  & .plateSelect span svg{width:15px;height:15px}
+  & .plateSelect select{padding-left:26px}
+ }
+
  & .plateCard{padding:.7em;gap:.55em}
  & .plateTags{gap:.35em;font-size:.9em}
  & .plateTags .plateNumber{width:2em;height:2em}
@@ -89,3 +100,19 @@
 }
 .portal .plates .plateTabs small,.portal .plates details small{color:inherit;font-size:.84em}
 .plates .platePic img{filter:grayscale(1) contrast(1.16)}
+
+@media(max-width:1024px){
+ .plates .plateGrid:not(.plateList){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:640px){
+ .plates .plateGrid:not(.plateList){grid-template-columns:1fr}
+}
+@media(min-width:1025px) and (max-width:1450px), (min-width:641px) and (max-width:900px){
+ .plates .plateGrid:not(.plateList){
+  gap:1vw;
+  & .plateCard{padding:.65em;gap:.55em}
+  & .plateTags{font-size:.9em;gap:.35em}
+  & .plateNumber{width:2em;height:2em}
+  & .plateFoot{gap:.4em;font-size:.9em;flex-wrap:wrap}
+ }
+}

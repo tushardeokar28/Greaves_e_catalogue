@@ -92,7 +92,7 @@ test('dealer login',async({page})=>{
  for(const width of [320,360,390,430,768,844,900,901,1024,1025,1152,1250,1251,1366,1440,1752,1920]){
   await page.setViewportSize({width,height:850})
   const cards=page.locator('.plateCard')
-  const count=width<=900?8:width<=1024?12:width<=1250?9:12
+  const count=width<=640?4:width<=1024?12:15
   await expect(cards).toHaveCount(count)
   await expect(page.locator('.plateSide details button[aria-pressed=true]')).toHaveCount(0)
   await expect(page.locator('.plateCard[data-active=true]')).toHaveCount(0)
@@ -315,7 +315,8 @@ test('dealer login',async({page})=>{
  await page.getByLabel('Close cart').click()
  for(const format of ['Excel','PDF']){
    const download=page.waitForEvent('download')
-   await page.getByText('Export '+format).click()
+   await page.locator('.partsExport summary').click()
+   await page.locator('.partsExport').getByRole('button',{name:format}).click()
    expect(await (await download).failure()).toBeNull()
  }
  await page.getByText('Reset Filters').click()
@@ -588,10 +589,48 @@ test('order history page',async({page})=>{
   expect(tab.getCell(10+count,9).result).toBe(summary.getCell(5).value)
  }
  await page.locator('.otop input').fill('4019')
+ await expect(page.locator('.otop input')).toHaveCSS('outline-style','none')
+ await expect(page.locator('.orderInfo span')).toHaveText('Order Date: Dec 18, 2026')
  await expect(page.locator('.orderCount')).toHaveText('Total Orders: 1')
  expect(await page.locator('.orecent').evaluate(el=>el.scrollHeight===el.clientHeight)).toBe(true)
  await page.setViewportSize({width:390,height:844})
  expect((await workbook()).worksheets.map(s=>s.name)).toEqual(['Orders','ORD-2026-4019'])
+})
+test('parts export dropdown',async({page})=>{
+ await page.goto('/')
+ await page.locator('#dealer').fill('DL-4209')
+ await page.locator('#password').fill('Demo@123')
+ await page.getByRole('button',{name:'Sign In'}).click()
+ await page.locator('.methods button').last().click()
+ await page.getByRole('button',{name:'Search Parts',exact:true}).click()
+ const menu=page.locator('.partsExport')
+ for(const [width,format] of [[1366,'Excel'],[390,'PDF']] as const){
+  await page.setViewportSize({width,height:850})
+  await menu.locator('summary').click()
+  const file=page.waitForEvent('download')
+  await menu.getByRole('button',{name:format}).click()
+  expect(await (await file).failure()).toBeNull()
+  await expect(menu.locator('div')).toBeHidden()
+ }
+})
+test('compact engine search toolbar',async({page})=>{
+ await page.goto('/')
+ await page.locator('#dealer').fill('DL-4209')
+ await page.locator('#password').fill('Demo@123')
+ await page.getByRole('button',{name:'Sign In'}).click()
+ const bar=page.locator('.engineLookup')
+ for(const width of [320,390,768,1024]){
+  await page.setViewportSize({width,height:900})
+  await expect(bar.locator('button svg:visible')).toHaveCount(2)
+  await expect(bar.locator('button span:visible')).toHaveCount(0)
+  expect(await bar.evaluate(el=>new Set(Array.from(el.children,c=>c.getBoundingClientRect().top)).size)).toBe(1)
+  expect(await page.locator('.intro').evaluate(el=>el.querySelector('.cert')!.getBoundingClientRect().bottom<=el.querySelector('h1')!.getBoundingClientRect().top)).toBeTruthy()
+  await bar.locator('input').fill('G-12')
+  await bar.getByLabel('Clear').click()
+  await expect(bar.locator('input')).toHaveValue('')
+ }
+ await bar.getByRole('button',{name:'Search'}).click()
+ await expect(page.locator('.dinspection h3')).toContainText('G-12-II')
 })
 test('engine directory search',async({page})=>{
  test.setTimeout(60000)
@@ -804,6 +843,30 @@ test('genset directory',async({page})=>{
  for(const width of [320,390,768,900,901,1151,1366,1920]){
  await page.setViewportSize({width,height:900})
  await expect(page.locator('.gcards button')).toHaveCount(width<=900?14:24)
+ const ratingsMenu=page.locator('.ratingMenu')
+ await expect(page.locator('.gratings button:visible')).toHaveCount(width<=600?1:6)
+ if(width<=600){
+  const toolbar=page.locator('.gtools')
+  const capacity=toolbar.locator('select')
+  expect(await capacity.evaluate(el=>{
+   const label=el.parentElement!
+   const rect=el.getBoundingClientRect()
+   const icon=label.querySelector('svg')!.getBoundingClientRect()
+   const gap=rect.left+parseFloat(getComputedStyle(el).paddingLeft)+el.clientLeft-icon.right
+   return rect.width===label.getBoundingClientRect().width && gap>=0 && gap<=4
+  })).toBe(true)
+  await expect(toolbar.locator('.gmodes')).toHaveText('')
+  for(const selector of ['label, .gratings>button, summary',':scope>button, .gmodes button']){
+   const centers=await toolbar.locator(selector).evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return r.top+r.height/2}))
+   expect(Math.max(...centers)-Math.min(...centers)).toBeLessThan(2)
+  }
+  await ratingsMenu.locator('summary').click()
+  await expect(ratingsMenu.locator('button:visible')).toHaveCount(5)
+  await ratingsMenu.getByText('ISPL Engines').click()
+  await expect(ratingsMenu.locator('button:visible')).toHaveCount(0)
+  await expect(page.locator('.activeRating')).toHaveText('ISPL Engines')
+  await page.getByRole('button',{name:'All Ratings'}).click()
+ }
  expect.soft(await page.evaluate(()=>document.documentElement.scrollWidth),String(width)).toBe(width)
  if([390,1366].includes(width))await page.screenshot({path:'test-results/gensets-'+width+'.png',fullPage:true})
  }
@@ -816,6 +879,23 @@ test('genset directory',async({page})=>{
  await expect(page.locator('.gensets tbody tr')).toHaveCount(1)
  await page.getByText('View Parts Catalog').click()
  await expect(page.locator('.plateGrid')).toBeVisible()
+ for(const width of [390,640,641,768,1024,1025,1366,1920]){
+  await page.setViewportSize({width,height:900})
+  await expect(page.locator('.plateHeading .plateCount')).toHaveText('18 Plates Found')
+  expect(await page.locator('.plateSelect select').evaluateAll(nodes=>nodes.every(n=>Math.abs(n.clientWidth-n.parentElement!.clientWidth)<=1))).toBeTruthy()
+  if(width===390||width===1366){
+   await page.getByLabel('Sort plates').selectOption('Plate Name')
+   await page.getByLabel('Filter spares').selectOption('Electrical')
+   await expect(page.locator('.plateHeading .plateCount')).toHaveText('2 Plates Found')
+   await page.getByLabel('Sort plates').selectOption('Plate Number')
+   await page.getByLabel('Filter spares').selectOption('All Spares')
+  }
+  const cards=page.locator('.plateCard')
+  const columns=width<=640?1:width<=1024?3:5
+  await expect(cards).toHaveCount(columns*(columns===5?3:4))
+  expect(await cards.evaluateAll(nodes=>new Set(nodes.map(n=>n.getBoundingClientRect().left)).size)).toBe(columns)
+  expect(await cards.evaluateAll(nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth))).toBeTruthy()
+ }
  await page.getByRole('button',{name:'CPCB-II Diesel Gensets'}).click()
  await page.getByLabel('Search genset model').fill('')
  await page.setViewportSize({width:1366,height:900})
@@ -937,6 +1017,10 @@ test('selected parts open the cart drawer',async({page})=>{
  const bill=page.locator('.bill')
  await page.getByRole('button',{name:'Part Info · Ref 7',exact:true}).click()
  const details=page.locator('.partDrawer')
+ const cartAction=details.getByRole('button',{name:'Add to Cart'})
+ await expect(cartAction).toHaveText('')
+ await expect(cartAction).toHaveAttribute('title','Add to Cart')
+ await expect(cartAction).toHaveCSS('width','42px')
  await expect(details.locator('.drawerQty')).toHaveText('1')
  const increase=details.getByLabel('Increase 7',{exact:true})
  await increase.click()
@@ -979,4 +1063,39 @@ test('selected parts open the cart drawer',async({page})=>{
  expect(await drawer.locator('.rdLines').evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true)
  await page.keyboard.press('Escape')
  await expect(drawer).toHaveCount(0)
+})
+
+test('all engine and frame cards open itemized part details',async({page})=>{
+ test.setTimeout(90000)
+ await page.goto('/')
+ await page.locator('#dealer').fill('DL-4209')
+ await page.locator('#password').fill('Demo@123')
+ await page.getByRole('button',{name:'Sign In'}).click()
+ await page.locator('.methods button').nth(1).click()
+ await page.locator('.categoryCard').filter({hasText:'APB Diesel Generator'}).locator('.explore').click()
+ await page.locator('.gcards button').first().click()
+ for(const total of [18,8]){
+  if(total===8)await page.locator('.plateTabs button').last().click()
+  if(await page.locator('.loadPlates').isVisible())await page.locator('.loadPlates').click()
+  for(let i=0;i<total;i++){
+   await page.locator('.platePic').nth(i).click()
+   await expect(page.locator('.plateNav')).toContainText('Plate '+(i+1)+' of '+total)
+   await expect(page.locator('.bill tbody tr').first()).toBeVisible()
+   const last=await page.locator('.bill tbody tr').count()
+   const refs=page.locator('.canvas g[role="button"]')
+   await expect(refs).toHaveCount(last)
+   if(i===4&&total===18||i===0&&total===8){
+    await refs.last().click()
+    await expect(page.locator('.bill tbody tr').last()).toBeInViewport()
+    await expect(page.locator('.bill tbody tr').last()).toHaveAttribute('data-located','true')
+    await expect(page.locator('.callout')).toContainText('REF '+last)
+   }
+   if(i===4&&total===18){
+    await page.getByLabel('Part Info · Ref 26',{exact:true}).click()
+    await expect(page.locator('.partDrawer')).toContainText('DEMO-E5-26')
+    await page.getByLabel('Close part details').click()
+   }
+   await page.locator('.trail button').last().click()
+  }
+ }
 })

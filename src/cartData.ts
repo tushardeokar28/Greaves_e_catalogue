@@ -1,6 +1,5 @@
 import {records} from './PartSearch'
-import {rows,sampleParts} from './Detail'
-import {plates} from './Plates'
+import {rows,sampleParts,plates} from './plateData'
 
 export type Line={key:string,code:string,name:string,price:number|null,stock:number|null,qty:number,image:string,n:number,ref?:number,frame?:boolean}
 const hardware:[string,string,number,number,number,number][]=[
@@ -19,7 +18,19 @@ export const components:Line[]=[...demo,...records.map(({cells:r},i)=>{
  const n=[2,7,2,6,1,7][i]
  return {key:r[3]+' · '+r[2],code:r[2],name:r[3],price:+r[15],stock:null,qty:1,n,image:'/plate-'+n+'.png'}
 }),...[...rows,...sampleParts].map(r=>({key:r.code+' · '+r.note,code:r.code,name:r.note,price:r.price,stock:r.ref===3?32:null,qty:1,n:1,ref:r.ref,image:'/plate-1.png'}))]
-const catalogue:Line[]=[...components,...[...plates(false),...plates(true)].map(p=>({key:p.name,code:(p.count?'ENG-':'FR-')+p.n,name:p.name,price:null,stock:null,qty:1,n:p.n,frame:!p.count,image:p.image}))]
+const fittings=['Mounting bracket','Retaining bolt','Flat washer','Lock nut','Support plate','Spacer','Clamp','Bush','Cover','Seal','Stud','Spring washer','Adapter','Retaining ring','Support block','Pin','Fastener kit','Shim','Flange','Connector','Gasket','Lock plate','Sleeve','Guide','Cap','Screw']
+export const plateLines:Line[]=[...plates(false).slice(1),...plates(true)].flatMap(plate=>{
+ const frame=plate.type==='Frame'
+ const known=frame?[]:components.filter(line=>line.n===plate.n)
+ return Array.from({length:plate.count??6},(_,i)=>{
+  const ref=i+1
+  if(known[i])return {...known[i],ref}
+  const code='DEMO-'+(frame?'F':'E')+plate.n+'-'+String(ref).padStart(2,'0')
+  const name=plate.name+' – '+fittings[i]
+  return {key:code+' · '+name,code,name,price:35+25*i,stock:10+i%6,qty:1,n:plate.n,frame,ref,image:plate.image}
+ })
+})
+const catalogue:Line[]=[...components,...plateLines,...[...plates(false),...plates(true)].map(p=>({key:p.name,code:(p.count?'ENG-':'FR-')+p.n,name:p.name,price:null,stock:null,qty:1,n:p.n,frame:!p.count,image:p.image}))]
 export function merge(lines:Line[],items:{key:string,qty:number}[]){
  const result=new Map(lines.map(l=>[l.key,l]))
  for(const {key,qty} of items){

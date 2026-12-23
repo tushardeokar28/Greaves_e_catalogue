@@ -3,18 +3,10 @@ import { useRef, useState, useSyncExternalStore } from 'react'
 import { Download, LayoutGrid, List, Search, Star, ZoomIn, ShoppingCart, ChevronDown, Fuel, Snowflake, Boxes, X, Funnel, ArrowDownWideNarrow, Frame } from 'lucide-react'
 import './plates.css'
 
-const engines=['Air Filter & Intake Manifold','Alternator & Starter Motor','Piston & Connecting Rod','Crankshaft & Pulley','Cylinder Block, Liner & Sump','Cylinder Head','Fuel Filter Assembly','Engine Mounting & Solenoid','Fuel Supply System','Flywheel & Housing','Timing Gear Cover & Sealings','Camshaft & Timing Gears','Lubrication Oil Pump','Oil Filter Assembly','Radiator & Cooling Assembly','Thermostat Assembly','Water Pump & Fan','Alternator Hardware & Wiring']
-const counts=[14,18,12,16,26,18,12,12,21,11,13,18,10,8,19,9,14,12]
-const frames=['Base Frame','Engine Supports','Fuel Tank','Control Panel','Acoustic Enclosure','Exhaust Support','Battery Tray','Access Panels']
+import {plates} from './plateData'
+export {plates}
 const groups=['Power Block & Assembly','Fuel & Lubrication','Cooling & Auxiliary']
 const icons=[Boxes,Fuel,Snowflake]
-export function plates(frame:boolean){
- return (frame?frames:engines).map((name,i)=>({
-  name,n:i+1,count:frame?null:counts[i],
-  type:frame?'Frame':i===1||i===17?'Electrical':i===0?'Intake System':i<4?'Power Block':i<8?'Cylinder':i===12||i===13?'Lubrication':'Cooling',
-  image:!frame&&i<16?'/plate-'+(i+1)+'.png':''
- }))
-}
 type Plate=ReturnType<typeof plates>[number]
 export async function exportPDF(items:Plate[],book:boolean){
  const {jsPDF}=await import('jspdf')
@@ -35,7 +27,7 @@ export async function exportPDF(items:Plate[],book:boolean){
  pdf.save(book?'G-12-II-booklet.pdf':'G-12-II-plates.pdf')
 }
 // Column breakpoints mirror the pictorial grid in plates.css.
-const layouts=[900,1024,1250].map(width=>matchMedia('(max-width: '+width+'px)'))
+const layouts=[640,900,1024].map(width=>matchMedia('(max-width: '+width+'px)'))
 function subscribe(fn:()=>void){
  layouts.forEach(layout=>layout.addEventListener('change',fn))
  return ()=>layouts.forEach(layout=>layout.removeEventListener('change',fn))
@@ -44,9 +36,9 @@ function layoutIndex(){return layouts.filter(layout=>!layout.matches).length}
 export default function Plates({category,target,back,stars,star,add,returnToModels}:{category:string,target?:{n:number,frame:boolean,ref?:number},back:()=>void,stars:string[],star:(s:string)=>void,add:(s:string|string[])=>void,returnToModels?:()=>void}){
  const demo=category!=='APB Diesel Generator'
  const layout=useSyncExternalStore(subscribe,layoutIndex)
- const narrow=layout===0
- const columns=narrow?2:layout===3?4:3
- const initialRows=layout<=1?4:3
+ const narrow=layout<=1
+ const columns=layout===0?1:layout===3?5:3
+ const initialRows=layout<=2?4:3
  const [frame,setFrame]=useState(target?.frame??false)
  const [search,setSearch]=useState('')
  const [side,setSide]=useState('')
@@ -63,22 +55,18 @@ export default function Plates({category,target,back,stars,star,add,returnToMode
  const matches=(p:Plate,q:string)=>('plate '+String(p.n).padStart(2,'0')+' '+p.name+' '+p.type+' '+p.n).toLowerCase().includes(q.trim().toLowerCase())
  const found=all.filter(p=>matches(p,search)&&(filter==='All Spares'||p.type===filter||(filter==='Favorites'&&stars.includes(p.name))))
  if(sort==='Plate Name')found.sort((a,b)=>a.name.localeCompare(b.name))
+ const countBadge=<span className="plateCount" aria-live="polite">{found.length} {found.length===1?'Plate':'Plates'} Found</span>
  const limit=more?all.length:showList?16:columns*initialRows
- function selectPlate(p:Plate){
-  setActive(p.n)
-  setMore(true)
-  setSearch('');setFilter('All Spares')
-  requestAnimationFrame(()=>document.getElementById('plate'+p.n)?.scrollIntoView({block:'nearest'}))
- }
+
  function inspect(p:Plate){setActive(p.n);modal.current?.showModal()}
  const diagram=(p:Plate)=>p.image?<img src={p.image} alt={p.name+' exploded diagram'}/>:<span className="missing"><Boxes/>Illustration unavailable</span>
  function openPlate(n:number){setActive(n);setDetail(true);window.scrollTo(0,0)}
- if(detail&&current)return <Detail category={category} initialRef={current.n===1?target?.ref:undefined} key={active} plate={current} total={all.length} navigate={openPlate} search={back} stars={stars} star={star} add={add} index={()=>{setDetail(false);requestAnimationFrame(()=>document.getElementById('plate'+active)?.scrollIntoView({block:'center'}))}}/>
+ if(detail&&current)return <Detail category={category} initialRef={current.n===target?.n?target.ref:undefined} key={active} plate={current} total={all.length} navigate={openPlate} search={back} stars={stars} star={star} add={add} index={()=>{setDetail(false);requestAnimationFrame(()=>document.getElementById('plate'+active)?.scrollIntoView({block:'center'}))}}/>
  return <div className="plates" role="main">
  <div className="platePath"><div>
  <div><button onClick={back}>Home</button>　/　<button onClick={back}>Parts Search</button>　/　{returnToModels&&<><button onClick={returnToModels}>CPCB-II Diesel Gensets</button>　/　</>}{demo?category:narrow?'…　/　G-12-II':'APB Diesel Generator　/　CPCB-II　/　10kVA Genset　/　G-12-II'}　/　Pictorial Index</div>
  {demo?<span>{category} • Demo index</span>:<span>APB DIESEL GENERATOR　•　10 kVA GENSET　•　G-12-II{!narrow&&' (CPCB-II)'}</span>}
- {narrow&&<h1>Pictorial Index — {frame?'Frame':'Engine'} Parts</h1>}</div>
+ {narrow&&<div className="plateHeading"><h1>Pictorial Index — {frame?'Frame':'Engine'} Parts</h1>{countBadge}</div>}</div>
  <div className="exports"><button disabled={!found.length} onClick={()=>exportPDF(found,false)}><Download/>{narrow?'Export PDF':'Export Plates PDF'}</button>
  <button onClick={()=>exportPDF([...plates(false),...plates(true)],true)}><Download/>{narrow?'Download Booklet':'Download Full Schematic Booklet'}</button></div></div>
  {demo&&<p className="px-[1.7vw] pt-3">Preview using APB G-12-II sample drawings. Category-specific drawings are unavailable.</p>}
@@ -91,20 +79,20 @@ export default function Plates({category,target,back,stars,star,add,returnToMode
  const Icon=icons[i]
  const entries=all.filter(p=>(frame||Math.floor((p.n-1)/6)===i)&&matches(p,side))
  return entries.length?<details key={g} open><summary><Icon/>{g}<ChevronDown/></summary>
- {entries.map(p=><button key={p.n} aria-pressed={p.n===active} onClick={()=>selectPlate(p)}>{p.n} <span>{p.name}</span>{p.count&&<small>{p.count} parts</small>}</button>)}</details>:null
+ {entries.map(p=><button key={p.n} aria-pressed={p.n===active} onClick={()=>{setMore(true);setSearch("");setFilter("All Spares");openPlate(p.n)}}>{p.n} <span>{p.name}</span>{p.count&&<small>{p.count} parts</small>}</button>)}</details>:null
  })}</>}
  </div>
  <div className="plateContent">
- {!narrow&&<div className="plateTop"><div><h1>Pictorial Index — Component Assemblies ({frame?'Frame':'Engine'})</h1>
- <p>Browse {all.length} visual catalog plates　•　Click any plate to inspect the assembly.</p></div>
+ {!narrow&&<div className="plateTop"><div className="plateHeading"><h1>Pictorial Index — Component Assemblies ({frame?'Frame':'Engine'})</h1>
+ {countBadge}</div>
  <div className="plateViews">
   <button aria-pressed={!listView} onClick={()=>setListView(false)}><LayoutGrid/>Pictorial Grid</button>
   <button aria-pressed={listView} onClick={()=>setListView(true)}><List/>List View</button>
  </div></div>}
  <div className="plateSearch"><label><Search/><input type="search" aria-label="Search assemblies" placeholder="Search plate name, part or component..." value={search} onChange={e=>setSearch(e.target.value)}/></label>
- <label><ArrowDownWideNarrow/>Sort:<select aria-label="Sort plates" value={sort} onChange={e=>setSort(e.target.value)}><option>Plate Number</option><option>Plate Name</option></select></label>
- <label><Funnel/>Filter:<select aria-label="Filter spares" value={filter} onChange={e=>setFilter(e.target.value)}>{['All Spares','Favorites',...new Set(all.map(p=>p.type))].map(x=><option key={x}>{x}</option>)}</select></label>
- <span>{found.length} Plates Found</span></div>
+ <label className="plateSelect"><span><ArrowDownWideNarrow/>Sort:</span><select aria-label="Sort plates" value={sort} onChange={e=>setSort(e.target.value)}><option>Plate Number</option><option>Plate Name</option></select></label>
+ <label className="plateSelect"><span><Funnel/>Filter:</span><select aria-label="Filter spares" value={filter} onChange={e=>setFilter(e.target.value)}>{['All Spares','Favorites',...new Set(all.map(p=>p.type))].map(x=><option key={x}>{x}</option>)}</select></label>
+ </div>
  {!found.length&&<p>No matching plates.</p>}
  <div className={'plateGrid '+(showList?'plateList':'')}>{found.slice(0,limit).map(p=>
  <div className="plateCard" id={'plate'+p.n} key={p.name} onClick={e=>{if(!(e.target as Element).closest('button'))openPlate(p.n)}}>

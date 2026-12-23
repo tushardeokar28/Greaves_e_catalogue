@@ -97,11 +97,10 @@
  & [aria-pressed=true] .action{background:#06448a;color:white;border-color:transparent}
  & .tick{display:block;position:absolute;right:.18em;top:.6em}
  & .finder{padding:1em}
- & .lookup{flex-wrap:wrap;margin:.8em 0;gap:.55em}
- & .lookup>div{flex-basis:100%;height:42px}
+ & .lookup{margin:.8em 0;gap:.55em}
+ & .lookup>div{height:42px}
  & .lookup input{font-size:16px}
  & input::placeholder{font-size:12px}
- & .lookup button:first-of-type{flex:1;justify-content:center}
  & .quick{grid-template-columns:1fr;gap:1em}
  & .chips,.quick>div>div{gap:.6em;margin-top:.55em}
  & .finder+h2{margin:1.25em 0 .8em}
@@ -131,6 +130,20 @@
  & .list-view .explore{background:none;border:none}
 }
 @media(max-width:1279px){.portal .categories:not(.list-view){grid-template-columns:repeat(3,minmax(0,1fr))}.portal .categories img{max-height:116px}}
+.portal .engineLookup button:last-child svg{display:none}
+@media(max-width:1024px){
+ .portal .catalog .intro{flex-direction:column;align-items:flex-start;gap:.4em}
+ .portal .intro .cert{order:-1}
+ .portal .intro .cert .largeOnly,.portal .engineLookup button span,.portal .engineLookup>div>svg{display:none}
+ .portal .engineLookup button:last-child svg{display:block}
+ .portal .engineLookup button{padding:0;flex:0 0 42px;height:42px;justify-content:center}
+ .portal .engineLookup button svg{width:19px;height:19px}
+ .portal .engineLookup button:last-child{border:1px solid #b4becb;color:#06448a}
+ .portal .engineLookup>div{height:42px}
+}
+@media(min-width:601px) and (max-width:1024px){
+ .portal .catalog .intro h1{font-size:clamp(17px,2.5vw,20px)}
+}
 @media(max-width:650px){
  .portal .categories:not(.list-view){grid-template-columns:repeat(2,minmax(0,1fr))}
  .portal .category-tools{font-size:11px}

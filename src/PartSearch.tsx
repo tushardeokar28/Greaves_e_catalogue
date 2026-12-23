@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {useTable} from '@tanstack/react-table'
-import {Search,Tag,X,ChevronUp,ChevronDown,Link2,RotateCw,FileSpreadsheet,FileText,Plus} from 'lucide-react'
+import {Search,Tag,X,ChevronUp,ChevronDown,Link2,RotateCw,FileSpreadsheet,FileText,Plus,Download} from 'lucide-react'
 import './parts.css'
 
 const headers=['S NO.','H/U','PART','MODEL','VARIANTS','AGGREGATE','GROUP NO','ASSEMBLY NAME','QTY','PNC','S/NS','REMARKS','MRP (INR)']
@@ -121,8 +121,20 @@ export default function PartSearch({add,openDiagram}:{add:(items:string[])=>void
  <div className="partActions"><button><Search/>Search Parts</button><button type="button" onClick={reset}><RotateCw/>Reset Filters</button><button type="button" title="Find descriptions shared by multiple models" onClick={()=>run(true)}><Link2/>Common Part Search</button></div></div>
  </div></div></form>
  <div className="partBar">
- <button onClick={()=>download(false,data)}><FileSpreadsheet/>Export Excel</button>
- <button onClick={()=>download(true,data)}><FileText/>Export PDF</button>
+ <details className="partsExport"
+  onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}
+  onKeyDown={e=>{if(e.key==='Escape'){
+   e.currentTarget.open=false
+   e.currentTarget.querySelector('summary')?.focus()
+  }}}>
+  <summary><Download/>Export<ChevronDown/></summary>
+  <div>{['Excel','PDF'].map(format=><button key={format} type="button" onClick={e=>{
+   const menu=e.currentTarget.closest('details')!
+   menu.open=false
+   menu.querySelector('summary')?.focus()
+   download(format==='PDF',data)
+  }}>{format==='Excel'?<FileSpreadsheet color="#128049"/>:<FileText color="#c82828"/>}{format}</button>)}</div>
+ </details>
  <label>Show: <select value={limit} onChange={e=>{size(+e.target.value);go(0)}}>{[5,10,25,50,100].map(n=><option key={n}>{n}</option>)}</select> per page</label>
  <span aria-live="polite">{data.length} items found</span>
  <button disabled={!chosen.length} onClick={()=>{add(chosen.map(row=>row[3]+' · '+row[2]));select([])}}><Plus/>Add To Order</button></div>

@@ -28,6 +28,7 @@ import {
   Tag,
   ArrowRight,
   BadgeCheck,
+  RotateCcw,
   CircleCheck,
   X,
 } from "lucide-react";
@@ -332,7 +333,7 @@ export default function Portal({ logout: signOut }: { logout: () => void }) {
             <Categories openIndex={name=>name==='APB Diesel Generator'?browseGensets():navigateIndex(true,name)} query={query} update={value => {setQuery(value); setTerm(null)}}
               />
           ) : <>
-          <div className="lookup">
+          <div className="lookup engineLookup">
             <div>
               <Search />
               <input
@@ -347,18 +348,20 @@ export default function Portal({ logout: signOut }: { logout: () => void }) {
                 }}
               />
             </div>
-            <button>
+            <button aria-label="Search" title="Search">
               <Search />
-              Search
+              <span>Search</span>
             </button>
             <button
               type="button"
+              aria-label="Clear"
+              title="Clear"
               onClick={() => {
                 choose(method);
                 input.current?.focus();
               }}
             >
-              Clear
+              <RotateCcw /><span>Clear</span>
             </button>
           </div>
           <div className="chips">Popular: {links(popular[method], method)}</div>

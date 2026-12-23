@@ -166,7 +166,7 @@ export default function Orders({back,add,view,reorder}:{reorder:(items:Line[])=>
  </div></div>{count}</div>
  <div className="oright" ref={detail}><h3>Order Details & Selected Part Inspection</h3>
  <div className="oinner">
- <div className="ometa"><b>Order #{order.id}</b><span>Placed: {order.date}　•　Dealer: DL-4209</span>
+ <div className="ometa"><div className="orderInfo"><b>Order #{order.id}</b><span>Order Date: {order.date}</span></div>
  <div className="oactions"><button aria-label="Invoice (PDF)" onClick={()=>invoice(order)}><FileText/></button>
  <button aria-label={`Reorder All (${order.items.length})`} onClick={()=>reorder(order.items)}><RefreshCw/></button>
  <a aria-label="Email Invoice" href={'mailto:?subject='+encodeURIComponent('Invoice for '+order.id)+'&body='+encodeURIComponent(order.date+' • '+money(order.total))}><Mail/></a></div></div>

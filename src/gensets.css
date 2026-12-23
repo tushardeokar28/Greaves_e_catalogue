@@ -60,19 +60,45 @@
  & td:last-child{grid-column:2/-1}
  }
  @media(max-width:600px){
- & .gtools{display:grid;grid-template-columns:1fr 1fr;font-size:.93em}
- & .gtools label{grid-column:1/-1;width:100%}
- & .gtools select{flex:1}
- & .gratings{grid-column:1/-1;gap:.4em}
+ & .gtools{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"capacity ratings" "export views";font-size:12px;gap:.7em .5em}
+ & .gtools label{grid-area:capacity;position:relative;width:100%;min-width:0;padding:0;border:0}
+ & .gtools label svg{position:absolute;left:5px;width:13px;height:13px;pointer-events:none}
+ & .gtools select{width:100%;min-width:0;height:34px;padding:0 2px 0 20px;border:1px solid #c7cfdb;border-radius:.45em;background:white;font-size:clamp(11px,3.2vw,12px);text-align:left}
+ & .gratings{grid-area:ratings;flex-wrap:nowrap;gap:.4em}
  & .gtools button{padding:.6em .45em;gap:.3em;justify-content:center}
- & .gmodes button{flex:1}
+ & .gtools>button{grid-area:export;justify-self:start}
+ & .gmodes{grid-area:views;justify-self:end}
+ & .gmodes button{width:36px;height:34px}
+ & .gmodes svg{width:17px;height:17px}
  & .gcards button{flex-direction:column;gap:.4em;text-align:center;padding:.8em .2em}
  & .gcards img{height:23vw;width:80%}
  & .gpages div{margin-left:0}
  }
  @media(max-width:365px){
- & .gtools{display:flex}
- & .gtools>button{order:4}
+
  & tr{grid-template-columns:4em 1fr 1fr;font-size:.91em}
+ }
+}
+
+.portal .gensets{
+ @media(max-width:600px){
+  & .gpanel:has(.ratingMenu[open]){overflow:visible}
+  & .gratings{position:relative}
+  & .activeRating{display:block;color:#004497;font-weight:500}
+  & .ratingMenu{display:block}
+  & .ratingMenu summary{
+   display:grid;place-items:center;width:2.7em;height:2.7em;cursor:pointer;
+   border:1px solid #c7cfdb;border-radius:50%;background:white
+  }
+  & .ratingMenu summary::-webkit-details-marker{display:none}
+  & .ratingMenu summary svg{width:1.5em;height:1.5em}
+  & .ratingMenu[open] summary{color:#004497;border-color:#004497;background:#edf4ff}
+  & .ratingMenu>div{
+   position:absolute;right:0;top:calc(100% + 6px);z-index:5;background:white;
+   border:var(--edge);border-radius:.65em;padding:.35em;min-width:13em;
+   box-shadow:0 5px 18px #13264326;max-height:45dvh;overflow:auto
+  }
+  & .ratingMenu button{width:100%;justify-content:start;border:0;border-radius:.4em;padding:.75em}
+  & .ratingMenu button[aria-pressed=true]{color:#004497;font-weight:600}
  }
 }
