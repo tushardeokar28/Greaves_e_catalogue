@@ -1,0 +1,11 @@
+.portal .orderControl small.qtyWarning {
+ position:fixed; inset:auto; margin:0; padding:7px 10px; border:0; border-radius:6px;
+ background:#902018; color:white; font-weight:500; font-size:13px; line-height:1.4;
+ width:max-content; max-width:calc(100vw - 16px); white-space:normal; overflow:visible;
+ box-shadow:0 3px 10px #0002; pointer-events:none;
+}
+.qtyWarning::after {
+ content:""; position:absolute; left:var(--arrow); top:100%; width:9px; height:9px;
+ background:inherit; transform:translate(-50%,-50%) rotate(45deg);
+}
+.qtyWarning[data-below="true"]::after{top:0}

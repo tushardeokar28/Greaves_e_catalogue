@@ -8,17 +8,17 @@ import './orders.css'
 
 const money=(v:number)=>v.toLocaleString('en-IN',{style:'currency',currency:'INR'})
 const samples=[
- [4019,1082,1218,14,22758.66],[3964,1075,1212,5,14850],[3891,1031,1128,22,98620],
- [3715,1038,1118,3,6420],[3604,1014,1028,16,34950],[3512,993,1014,5,3120]
+ [4019,1218,14,22758.66],[3964,1212,5,14850],[3891,1128,22,98620],
+ [3715,1118,3,6420],[3604,1028,16,34950],[3512,1014,5,3120]
 ]
 const intake=[3,1,4,5,7,2,6].map(ref=>components.find(c=>c.ref===ref)!)
 const stock=[...intake,...components.filter(c=>!c.ref)]
 const orders=Array.from({length:182},(_,i)=>{
- const [id,po,day,count,paid]=samples[i]??[3500-i,980-i,100*(10-Math.floor((i-6)/44))+Math.max(1,12-Math.floor(((i-6)%44)/4)),3+i%10,0]
+ const [id,day,count,paid]=samples[i]??[3500-i,100*(10-Math.floor((i-6)/44))+Math.max(1,12-Math.floor(((i-6)%44)/4)),3+i%10,0]
  const date=new Date(2026,Math.floor(day/100)-1,day%100).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
  const items=Array.from({length:count},(_,j)=>({...stock[((i?i*3:0)+j)%stock.length],qty:1}))
  const subtotal=items.reduce((sum,p)=>sum+(p.price??0)*p.qty,0)
- return {id:'ORD-2026-'+id,po:'PO-4209-'+String(po).padStart(4,'0'),date,day,items,subtotal,total:paid||subtotal,
+ return {id:'ORD-2026-'+id,date,day,items,subtotal,total:paid||subtotal,
  state:[0,6,7].includes(i)?'In Transit':i>=8&&i<13?'Processing':'Completed'}
 })
 type Order=typeof orders[number]
@@ -27,7 +27,7 @@ async function invoice(o:Order){
  const [{jsPDF},{autoTable}]=await Promise.all([import('jspdf'),import('jspdf-autotable')])
  const doc=new jsPDF()
  doc.text('Demo invoice | '+o.id,14,18)
- doc.setFontSize(11).text(o.po+'  /  '+o.date+'  /  DL-4209',14,27)
+ doc.setFontSize(11).text(o.date+'  /  DL-4209',14,27)
  autoTable(doc,{startY:34,head:[['Part number','Description','Qty','Unit INR','Total INR']],body:o.items.map(p=>[p.code,p.name,p.qty,p.price??0,(p.price??0)*p.qty]),foot:[['','Order adjustments','','',(o.total-o.subtotal).toFixed(2)],['','Total INR','','',o.total.toFixed(2)]]})
  doc.save(o.id+'-invoice.pdf')
 }
@@ -49,13 +49,13 @@ async function exportOrders(list:Order[]){
  const currency='"₹"#,##0.00;[Red]-"₹"#,##0.00'
  const assemblies=plates(false)
  const sheet=book.addWorksheet('Orders',{views:[{state:'frozen',ySplit:1}]})
- sheet.columns=[23,21,20,18,12,22].map(width=>({width}))
- heading(sheet.addRow(['Order','PO','Placed','Status','Parts','Total INR']))
- sheet.autoFilter='A1:F'+(list.length+1)
+ sheet.columns=[23,20,18,12,22].map(width=>({width}))
+ heading(sheet.addRow(['Order','Placed','Status','Parts','Total INR']))
+ sheet.autoFilter='A1:E'+(list.length+1)
  for(const o of list){
-  const index=sheet.addRow([o.id,o.po,o.date,o.state,o.items.length,o.total])
+  const index=sheet.addRow([o.id,o.date,o.state,o.items.length,o.total])
   index.height=20
-  index.getCell(6).numFmt=currency
+  index.getCell(5).numFmt=currency
   workbookLink(index.getCell(1),o.id,"'"+o.id+"'!A1")
   const tab=book.addWorksheet(o.id,{
    views:[{state:'frozen',ySplit:7}],
@@ -67,12 +67,10 @@ async function exportOrders(list:Order[]){
   heading(tab.getRow(1))
   tab.mergeCells('H1:I1')
   workbookLink(tab.getCell('H1'),'Back to Orders',"'Orders'!A"+index.number)
-  const shipping=o.id===orders[0].id
   const info=[
-   ['Purchase order',o.po,'Dealer','DL-4209'],
+   ['Order',o.id,'Dealer','DL-4209'],
    ['Placed',o.date,'Status',o.state],
    ['Equipment','APB Diesel Generator · 10kVA Genset · G-12-II (CPCB-II)','Parts',o.items.length],
-   ['Dispatch',shipping?'Pune Hub · Docket #GAT-88192031':'—','Estimated arrival',shipping&&o.state==='In Transit'?'Dec 21, 2026 via Gati Air':'—']
   ]
   info.forEach((values,i)=>{
    const n=i+2
@@ -136,7 +134,7 @@ export default function Orders({back,add,view,reorder}:{reorder:(items:Line[])=>
  const modal=useRef<HTMLDialogElement>(null)
  const detail=useRef<HTMLDivElement>(null)
  const list=useRef<HTMLDivElement>(null)
- const visible=orders.map(o=>received.includes(o.id)?{...o,state:'Completed'}:o).filter(o=>o.day>=range*100&&[o.id,o.po,...o.items.map(p=>p.code+' '+p.name)].join(' ').toLowerCase().includes(q.trim().replace(/^#/,'').toLowerCase()))
+ const visible=orders.map(o=>received.includes(o.id)?{...o,state:'Completed'}:o).filter(o=>o.day>=range*100&&[o.id,...o.items.map(p=>p.code+' '+p.name)].join(' ').toLowerCase().includes(q.trim().replace(/^#/,'').toLowerCase()))
  const order=visible.find(o=>o.id===active)??visible[0]
  const part=order?.items[row]??order?.items[0]
  function reset(){setActive('');inspect(0);expand(false);show(24);list.current?.scrollTo(0,0)}
@@ -145,7 +143,7 @@ export default function Orders({back,add,view,reorder}:{reorder:(items:Line[])=>
  return <div className="orders" role="main">
  <div className="opath"><button onClick={back}>Home</button>　/　<button onClick={back}>Parts Search</button>　/　Order History</div>
  <div className="otop"><h1>Order History & Tracking</h1><span>{orders.length} Orders • Fiscal Year 2026</span>
- <label><Search/><input type="search" placeholder="Search by Order #, PO #, Part Number..." value={q} onChange={e=>{search(e.target.value);reset()}}/></label>
+ <label><Search/><input type="search" placeholder="Search by Order #, Part Number..." value={q} onChange={e=>{search(e.target.value);reset()}}/></label>
  <label>Date Range: <select value={range} onChange={e=>{setRange(+e.target.value);reset()}}><option value={7}>Last 6 Months (Jul – Dec 2026)</option><option value={10}>Oct – Dec 2026</option><option value={12}>Dec 2026</option></select></label>
  <button className="orderExport" disabled={!visible.length||exporting} onClick={async()=>{
   setExporting(true);setExportError(false)
@@ -161,26 +159,23 @@ export default function Orders({back,add,view,reorder}:{reorder:(items:Line[])=>
  setActive(o.id);inspect(0);expand(false)
  if(matchMedia('(max-width:1024px)').matches)detail.current?.scrollIntoView({block:'start'})
  }}>
- <span><b>Order #{o.id}</b> • {o.date}</span>
- <span>PO #: {o.po}　|　{o.items.length} Parts</span>
- <span><b>{money(o.total)}</b></span>
- {o.id===orders[0].id&&o.state==='In Transit'&&<small>Estimated arrival Dec 21, 2026 via Gati Air</small>}
+ <span className="orderHeading"><span><b>Order #{o.id}</b> • {o.items.length} Parts</span><b>{money(o.total)}</b></span>
+ <span>{o.date}</span>
  </button>)}
  {limit<visible.length&&<button onClick={()=>show(limit+24)}>Load more orders</button>}
  </div></div>{count}</div>
  <div className="oright" ref={detail}><h3>Order Details & Selected Part Inspection</h3>
  <div className="oinner">
- <div className="ometa"><b>Order #{order.id}</b><span>PO #: {order.po}　•　Placed: {order.date}　•　Dealer: DL-4209</span></div>
- <div className="oactions"><button onClick={()=>invoice(order)}><FileText/>Invoice (PDF)</button>
- <button onClick={()=>reorder(order.items)}><RefreshCw/>Reorder All ({order.items.length})</button>
- <a href={'mailto:?subject='+encodeURIComponent('Invoice for '+order.id)+'&body='+encodeURIComponent(order.po+' • '+order.date+' • '+money(order.total))}><Mail/>Email Invoice</a></div>
+ <div className="ometa"><b>Order #{order.id}</b><span>Placed: {order.date}　•　Dealer: DL-4209</span>
+ <div className="oactions"><button aria-label="Invoice (PDF)" onClick={()=>invoice(order)}><FileText/></button>
+ <button aria-label={`Reorder All (${order.items.length})`} onClick={()=>reorder(order.items)}><RefreshCw/></button>
+ <a aria-label="Email Invoice" href={'mailto:?subject='+encodeURIComponent('Invoice for '+order.id)+'&body='+encodeURIComponent(order.date+' • '+money(order.total))}><Mail/></a></div></div>
  <div className="opart"><b>SELECTED PART DETAIL</b> (Item {row+1} of {order.items.length})
  <div className="oproduct">{images&&<img src={pic(part)} alt={part.name}/>}<div>
  <b>{part.code}　•　{part.name.toUpperCase()}</b>
  <p>APB Diesel Generator • 10kVA Genset • G-12-II (CPCB-II)</p>
  <p>Plate {String(part.n).padStart(2,'0')}{part.ref&&' • Item Ref #'+part.ref}</p>
  <p>Qty Ordered: {part.qty}　|　Unit MRP: <b>{money(part.price??0)}</b>　|　Line Total: <b>{money((part.price??0)*part.qty)}</b></p>
- {order.id===orders[0].id&&<p>Pune Hub (Docket #GAT-88192031)</p>}
  <div className="opartActions"><button onClick={()=>add([part.key])}><ShoppingCart/>Reorder Part</button><button onClick={()=>view(part)}><Settings/>View in Parts Diagram</button></div>
  </div></div></div>
  <h4>Items in Order #{order.id} ({order.items.length} Parts)</h4>

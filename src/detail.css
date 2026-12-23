@@ -54,7 +54,7 @@
  & th{font-size:.88em;color:#344861;background:#f8fafc;text-transform:uppercase;font-weight:500}
  & .billPart{text-transform:uppercase;white-space:normal;min-width:10em}
  & .billPart .partCode{display:block;color:#52647c;margin-top:.25em;font-size:.94em}
- & tr[data-current=true],tbody tr:hover{background:#ebf4ff}
+ & tr[data-current=true],tr[data-located=true],tbody tr:hover{background:#ebf4ff}
  & tr[data-current=true]{box-shadow:inset 4px 0 #2665c7}
  & .step{padding:0;gap:0}
  & .step button:not(.trail button){border:none;padding:.4em .55em}

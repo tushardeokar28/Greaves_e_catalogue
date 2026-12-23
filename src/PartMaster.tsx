@@ -1,3 +1,4 @@
+import {IncreaseQty} from './IncreaseQty'
 import {useRef,useState} from 'react'
 import {useTable} from '@tanstack/react-table'
 import {Download,ArrowRight,Tag,Search,RotateCw,Link2,ChevronLeft,ChevronRight,Star,ShoppingCart,Settings,Minus,Plus,ArrowUpDown} from 'lucide-react'
@@ -18,7 +19,7 @@ const catalogue=[...intake,...components.filter(p=>!p.ref)].map((p,i)=>{
  const group=String(p.n).padStart(2,'0')
  const fields=record?.values??['G-12-II','10kVA Genset',plate.type,group,name,'SN-'+(4200+i),'G122-'+(10000+i),p.ref?'Intake':'Hardware']
  const image=p.ref===3?'/master-air.png':p.ref===1?'/master-bracket.png':p.ref?'/master-clamp.png':p.image
- return {...p,old:"",legacy:"",fit:"",image,name,fields,plate:plate.name,group,emission:record?'—':'CPCB-II',available:p.stock??[240,130,32,90,440][i]??50}
+ return {...p,old:"",legacy:"",fit:"",image,name,fields,plate:plate.name,group,emission:record?'—':'CPCB-II',available:p.stock===0||p.ref===4?0:10+(i%6)}
 })
 type Part=typeof catalogue[number]
 const alternates=replacements.map(([old,legacy,code,fit])=>{
@@ -98,13 +99,21 @@ export default function PartMaster({alternate,back,view,add,stars,star}:Props){
   inspect(p.key)
   if(matchMedia('(max-width:1024px)').matches)panel.current?.scrollIntoView({block:'start'})
  }
- function buy(keys:string[]){add(keys.map(k=>k+' × '+(amounts[k]??1)))}
+ function ordered(p:Part){return Math.min(Math.max(0,p.available),amounts[p.key]??0)}
+ const chosen=inventory.filter(p=>selected.includes(p.key)&&ordered(p)>0)
+ function buy(parts:Part[]){
+  const lines=parts.filter(p=>ordered(p)>0)
+  if(lines.length)add(lines.map(p=>p.key+' × '+ordered(p)))
+ }
  function quantity(p:Part){
-  const q=amounts[p.key]??1
-  const update=(delta:number)=>setAmounts({...amounts,[p.key]:q+delta})
-  return <div className="pm-step" onClick={e=>e.stopPropagation()}>
-   <button aria-label={'Decrease '+p.code} disabled={q<=1} onClick={()=>update(-1)}><Minus/></button>{q}
-   <button aria-label={'Increase '+p.code} disabled={q>=p.available} onClick={()=>update(1)}><Plus/></button>
+  const q=ordered(p)
+  function update(delta:number){
+   setAmounts({...amounts,[p.key]:Math.max(0,Math.min(p.available,q+delta))})
+  }
+  return <div className="orderControl" onClick={e=>e.stopPropagation()}><div className="pm-step">
+   <button aria-label={'Decrease '+p.code} disabled={q<=0} onClick={()=>update(-1)}><Minus/></button>{q}
+   <IncreaseQty label={"Increase "+p.code} value={q} max={p.available} increase={()=>update(1)}><Plus/></IncreaseQty>
+  </div>
   </div>
  }
  const saved=current&&stars.includes(current.key)
@@ -151,7 +160,7 @@ export default function PartMaster({alternate,back,view,add,stars,star}:Props){
  Page {page+1} of {pages}<button disabled={page+1>=pages} aria-label="Next page" onClick={()=>setPage(page+1)}><ChevronRight/></button></div>
  <select aria-label="Page size" value={limit} onChange={e=>{size(+e.target.value);setPage(0)}}>{(alternate?[3,6]:[3,5,10,20]).map(n=><option key={n} value={n}>Show {n}</option>)}</select>
  {alternate&&<label><input type="checkbox" checked={all} onChange={toggleAll}/> Select all</label>}
- {alternate&&selected.length>0&&<button className="primary" onClick={()=>buy(selected)}>Add selected ({selected.length})</button>}</div>
+ {alternate&&selected.length>0&&<button className="primary" disabled={!chosen.length} onClick={()=>buy(chosen)}>Add selected ({chosen.length})</button>}</div>
  {common&&<p>Showing parts with matching descriptions across models.</p>}
  {!alternate&&<div className="pm-legend"><b aria-live="polite">{selected.length} Selected</b><span>In Stock</span><span>Out of Stock</span></div>}
  {alternate?<div className="am-list">
@@ -161,8 +170,8 @@ export default function PartMaster({alternate,back,view,add,stars,star}:Props){
  <span className="am-index">{start+i+1}</span>
  <div className="am-old"><div><s>{p.old}</s> {p.legacy}</div><ArrowRight/></div>
  <button className="am-part" onClick={e=>{e.stopPropagation();choose(p)}}><b>{p.code}</b> {p.name}</button>
- <Fit value={p.fit}/><span className="pm-stock">In Stock ({p.available})</span><b>{money(p.price??0)}</b>
- {quantity(p)}<button className="am-add" onClick={e=>{e.stopPropagation();buy([p.key])}}><ShoppingCart/>Add</button>
+ <Fit value={p.fit}/><span className="pm-stock" data-empty={p.available<=0}>{p.available>0?"In Stock ("+p.available+")":"Out of Stock"}</span><b>{money(p.price??0)}</b>
+ {quantity(p)}<button className="am-add" disabled={!ordered(p)} onClick={e=>{e.stopPropagation();buy([p])}}><ShoppingCart/>Add</button>
  </div>)}</div>:<table><thead><tr><th aria-label="Selection"/>
  <th>Sr.</th><th>Engine Model</th><th>Emission</th><th>Plate / Assembly</th><th><button onClick={()=>{order(sort===1?-1:1);setPage(0)}}>Part <ArrowUpDown/></button></th>
  <th>Qty</th><th>MRP (INR)</th><th>Order Qty</th><th>Action</th></tr></thead>
@@ -171,7 +180,7 @@ export default function PartMaster({alternate,back,view,add,stars,star}:Props){
  <td>{start+i+1}</td><td>{p.fields[0]}</td><td>{p.emission}</td><td>Plate {p.group}: <span>{p.plate}</span></td>
  <td><button onClick={e=>{e.stopPropagation();choose(p)}} className="pm-part">{p.name}<small>{p.code}</small></button></td>
  <td><span className="pm-qty" data-empty={p.available<=0} title={p.available>0?'In Stock':'Out of Stock'}>{p.available}</span></td><td>{money(p.price??0)}</td>
- <td>{quantity(p)}</td><td><button className="pm-icon" aria-label="Add to Stock" onClick={e=>{e.stopPropagation();buy([p.key])}}><ShoppingCart/></button></td>
+ <td>{quantity(p)}</td><td><button className="pm-icon" aria-label="Add to Stock" disabled={!ordered(p)} onClick={e=>{e.stopPropagation();buy([p])}}><ShoppingCart/></button></td>
  <td className="pm-thumb"><img src={p.image} alt=""/></td></tr>)}</tbody></table>}
  <p role="status">{items.length?'Showing '+(start+1)+' – '+(start+items.length)+' of '+filtered.length+' Items　•　Page '+(page+1)+' of '+pages:'No matching parts. Try resetting the filters.'}</p>
  </div>
@@ -188,7 +197,7 @@ export default function PartMaster({alternate,back,view,add,stars,star}:Props){
  {current.ref===3&&<p>Weight: 2.46 kg　|　Dimensions: Ø160 mm × 340 mm</p>}
  <div className="pm-stock" data-empty={current.available<=0}>{current.available>0?'In Stock: '+current.available:'Out of Stock'}</div>
  <div className="pm-cost"><div>Unit MRP <b>{money(current.price??0)}</b></div>{quantity(current)}
- <div>Line Total <b>{money((current.price??0)*(amounts[current.key]??1))}</b></div></div>
- <button className="primary" onClick={()=>buy([current.key])}><ShoppingCart/>Add to Cart</button></div></div>}
+ <div>Line Total <b>{money((current.price??0)*ordered(current))}</b></div></div>
+ <button className="primary" disabled={!ordered(current)} onClick={()=>buy([current])}><ShoppingCart/>Add to Cart</button></div></div>}
  </div></div>
 }

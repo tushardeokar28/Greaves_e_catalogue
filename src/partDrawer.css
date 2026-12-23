@@ -42,7 +42,10 @@ html:has(.partDrawer[open]){overflow:hidden}
  & li::after{content:"";position:absolute;top:.35em;left:-.32em;background:white;width:.8em;height:.8em;border:2px solid #afc6e3;border-radius:50%}
  & li b{display:block;color:#182c45;margin-bottom:.25em}
  & .drawerActions{border-top:var(--line);box-shadow:0 -4px 16px #17294708;padding-bottom:max(1em,env(safe-area-inset-bottom))}
- & .drawerActions .step{margin-right:auto}
+ & .drawerOrder{display:grid;justify-items:start;gap:.3em;margin-right:auto;font-weight:500}
+ @media(min-width:601px){
+  & .drawerActions{padding-bottom:max(48px,env(safe-area-inset-bottom))}
+ }
  & .step button:not(.trail button){padding:.55em .9em}
  & button.fav{border-color:#efa827;color:#a76200}
  & button.primary{background:#004497;color:white}
@@ -57,7 +60,7 @@ html:has(.partDrawer[open]){overflow:hidden}
   & .drawerTags{order:3;flex-basis:100%;font-size:.92em}
   & dl{grid-template-columns:30% 1fr;padding:.9em;gap:.8em}
   & .drawerActions{gap:.55em;font-size:13px}
-  & .drawerActions .step{margin-right:0}
+  & .drawerActions .orderControl{margin-right:0}
   & .drawerActions .fav{margin-left:auto;white-space:normal}
   & .drawerActions .primary{width:100%;min-height:42px}
  }

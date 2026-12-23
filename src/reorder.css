@@ -16,6 +16,7 @@ body:has(.reorderDrawer[open]){overflow:hidden}
  & .rdLines{overflow-y:auto;overscroll-behavior:contain;padding:0 var(--pad);scrollbar-width:thin;scrollbar-color:#899bb3 #f3f6fa}
  & .rdLines p{padding-block:2em;text-align:center}
  & .rdLine{padding:.8em 0;border-bottom:var(--line);overflow-wrap:anywhere}
+ & .rdLine > strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  & strong{font-weight:600}
  & .rdInfo{color:#52627a;font-size:.9em;margin:.3em 0}
  & .rdInfo span{color:#08765b;white-space:nowrap}

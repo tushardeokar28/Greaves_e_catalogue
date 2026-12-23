@@ -1,6 +1,7 @@
+import {IncreaseQty} from './IncreaseQty'
 import {useEffect,useLayoutEffect,useId,useRef,useState} from 'react'
 import DiagramSnip from './DiagramSnip'
-import {Crop,BookOpen,ChevronLeft,ChevronRight,Download,Move,Mail,Maximize,FileSpreadsheet,FileText,ChevronDown,RotateCw,Search,ShoppingCart,Star,ZoomIn,ZoomOut,Eye,X} from 'lucide-react'
+import {Crop,ChevronLeft,ChevronRight,Download,Move,Mail,Maximize,FileSpreadsheet,FileText,ChevronDown,RotateCw,Search,ShoppingCart,Star,ZoomIn,ZoomOut,Eye,X} from 'lucide-react'
 import './detail.css'
 import {Copy,Check} from 'lucide-react'
 import {replacements} from './replacements'
@@ -11,27 +12,36 @@ const bom=[
  ['70000079119',bracket,1,1850,'G40 Mounting Bracket',213,52],
  ['70000079119',bracket,4,1850,'Mounting Hardware',245,286],
  ['P21109060047','Cleaner assembly plastic engine air (dry type 6 cu. m/min)',1,12450,'Primary Air Cleaner',390,59],
- ['70000079120','Clamp assembly air cleaner',1,420,'70mm Intake Clamp',561,131],
+ ['70000079120','Clamp assembly air cleaner',0,420,'70mm Intake Clamp',561,131],
  ['14110861615','Clamp hose worm drive 70mm',1,180,'Worm Drive Clamp',663,140],
  ['70000079120','Clamp assembly air cleaner',1,420,'50mm Hose Clamp',769,105],
  ['14110861619','Clamp hose worm drive 50mm',1,160,'Worm Drive Clamp',235,246]
 ] as const
 export const rows=bom.map(([code,name,qty,price,note,x,y],i)=>({ref:i+1,code,name,qty,price,note,x,y}))
 
+// Demo references use approximate label and leader endpoints in the 900 × 720 drawing.
 const samples=[
- ['Air intake gasket',1,95],['Filter cover seal',1,140],['Intake pipe support',2,320],
- ['Rubber mounting bush',4,60],['Air cleaner element',1,920],['Dust evacuation valve',1,210],
- ['Intake hose',1,520],['Outlet elbow',1,390],['Support washer',4,15],
- ['Retaining clip',2,45],['Mounting bolt',4,35],['Filter cover',1,650]
+ ['Air intake gasket',1,95,498,290,476,224],
+ ['Filter cover seal',1,140,300,30,264,91],
+ ['Intake pipe support',2,320,42,290,101,308],
+ ['Rubber mounting bush',4,60,36,396,131,380],
+ ['Air cleaner element',1,920,335,295,357,235],
+ ['Dust evacuation valve',1,210,864,65,818,132],
+ ['Intake hose',1,520,622,290,630,237],
+ ['Outlet elbow',1,390,528,46,467,83],
+ ['Support washer',4,15,33,606,99,564],
+ ['Retaining clip',2,45,416,405,339,461],
+ ['Mounting bolt',4,35,32,206,96,162],
+ ['Filter cover',1,650,411,644,339,596]
 ] as const
-export const sampleParts=samples.map(([name,qty,price],i)=>({
- ref:rows.length+i+1,code:'DEMO-'+String(i+1).padStart(3,'0'),name,qty,price,note:name
+export const sampleParts=samples.map(([name,qty,price,x,y,targetX,targetY],i)=>({
+ ref:rows.length+i+1,code:'DEMO-'+String(i+1).padStart(3,'0'),name,qty,price,note:name,x,y,targetX,targetY
 }))
 const parts=[...rows,...sampleParts]
 type Item=typeof parts[number]
 const money=(n:number)=>n.toLocaleString('en-IN',{style:'currency',currency:'INR'})
 const heads=['Ref','Part','Qty','MRP (INR)','Availability','Remarks','Order QTY']
-const stock=(r:Item)=>r.ref===4?'Out of Stock':'In Stock'
+const stock=(r:Item)=>r.qty===0?'Out of Stock':'In Stock'
 const labels=['Alt Part','Kit Part','Non Serviceable','Remarks','Part Info','Applicable Models']
 const markers=[[3,4],[2],[0,4],[1],[5],[3],[4],...sampleParts.map(()=>[4])]
 const applicableModels=[
@@ -124,7 +134,7 @@ export default function Detail({category,initialRef,plate,total,navigate,index,s
  const [selected,set]=useState<number[]>(initialRef?[initialRef]:[])
  const [focused,focus]=useState(initialRef)
  const active=focused && selected.includes(focused)?focused:selected.at(-1)
- const [qty,quantity]=useState<number[]>(parts.map(r=>r.qty))
+ const [qty,quantity]=useState<number[]>(parts.map(()=>0))
  const [zoom,scale]=useState(1)
  const [offset,move]=useState([0,0])
  const [snipping,snip]=useState(false)
@@ -194,13 +204,48 @@ export default function Detail({category,initialRef,plate,total,navigate,index,s
   firstRows.forEach(row=>observer.observe(row))
   return ()=>observer.disconnect()
  },[firstRefs,visible.length,q,filter,intake])
+ const [jump,setJump]=useState<{ref:number}>()
+ function locatePart(r:Item){
+  showPreview(r)
+  if(!visible.includes(r)){
+   query('')
+   setFilter('All items')
+  }
+  setJump({ref:r.ref})
+ }
+ useLayoutEffect(()=>{
+  const box=scroller.current
+  if(!box||!jump)return
+  const row=box.querySelector<HTMLTableRowElement>('tr[data-ref="'+jump.ref+'"]')
+  if(!row)return
+  const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'
+  const bounds=box.getBoundingClientRect()
+  if(bounds.top<0||bounds.bottom>window.innerHeight||matchMedia('(max-width:1150px)').matches){
+   row.scrollIntoView({block:'center',behavior})
+  }else{
+   const header=box.querySelector('thead')!.offsetHeight
+   const top=row.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop
+   box.scrollTo({top:top-(box.clientHeight+header-row.offsetHeight)/2,behavior})
+  }
+  const timer=setTimeout(()=>setJump(undefined),3000)
+  return ()=>clearTimeout(timer)
+ },[jump])
  const checked=visible.length>0&&visible.every(r=>selected.includes(r.ref))
  const key=(r:Item)=>r.code+' · '+r.note
- const order=(list:Item[])=>add(list.map(r=>key(r)+' × '+qty[r.ref-1]))
+ const canOrder=(r:Item)=>qty[r.ref-1]>0 && qty[r.ref-1]<=r.qty
+ const order=(list:Item[])=>{
+  const lines=list.filter(canOrder)
+  if(lines.length)add(lines.map(r=>key(r)+' × '+qty[r.ref-1]))
+ }
  function reset(){snip(false);move([0,0]);scale(1);togglePan(false)}
  function stepper(r:Item){
- const change=(d:number)=>quantity(qty.map((n,i)=>i===r.ref-1?Math.max(1,n+d):n))
- return <span className="step"><button aria-label={'Decrease '+r.ref} onClick={()=>change(-1)}>−</button>{qty[r.ref-1]}<button aria-label={'Increase '+r.ref} onClick={()=>change(1)}>+</button></span>
+ const value=qty[r.ref-1]
+ function change(d:number){
+  quantity(qty.map((n,i)=>i===r.ref-1?Math.max(0,value+d):n))
+ }
+ return <span className="orderControl">
+  <span className="step"><button aria-label={'Decrease '+r.ref} disabled={value<=0} onClick={()=>change(-1)}>−</button>{value}<IncreaseQty label={"Increase "+r.ref} value={value} max={r.qty} increase={()=>change(1)}>+</IncreaseQty></span>
+ </span>
  }
  const all=<input type="checkbox" aria-label="Select all visible parts" checked={checked} onChange={()=>set(checked?selected.filter(n=>!visible.some(r=>r.ref===n)):[...new Set([...selected,...visible.map(r=>r.ref)])])}/>
  const amount=money(picked.reduce((sum,r)=>sum+r.price*qty[r.ref-1],0))
@@ -210,7 +255,7 @@ export default function Detail({category,initialRef,plate,total,navigate,index,s
   const action=saved?'Remove'+subject+' from Favorites':'Add'+subject+' to Favorites'
   return <button className="fav" aria-label={label? action:action+' · '+id} aria-pressed={saved} title={action} onClick={e=>{e.stopPropagation();star(id)}}><Star fill={saved?'currentColor':'none'}/>{label&&action}</button>
  }
- const buy=<button className="primary" disabled={!picked.length} onClick={()=>order(picked)}><ShoppingCart/>Add Selected to Cart{picked.length>0&&' ('+picked.length+')'}</button>
+ const buy=<button className="primary" disabled={!picked.some(canOrder)} onClick={()=>order(picked)}><ShoppingCart/>Add Selected to Cart{picked.length>0&&' ('+picked.length+')'}</button>
 
  return <div className="detail" role="main">
  <div className="trail"><button onClick={search}>Home</button>　/　<button onClick={search}>Parts Search</button>　/　
@@ -219,13 +264,13 @@ export default function Detail({category,initialRef,plate,total,navigate,index,s
  <div className="dtitle"><h1>{title}</h1>{favorite(plate.name,'plate',' Plate')}</div>
  <div className="dtools">
  {intake&&<label><Search/><input type="search" placeholder="Filter parts in this plate..." value={q} onChange={e=>query(e.target.value)}/></label>}
- <button className="manual" onClick={()=>{dialog.current?.showModal()}}><BookOpen/>View Service Manual</button>
+ <button className="manual" onClick={()=>{dialog.current?.showModal()}}><Download/>Service Manual</button>
  <a href={'mailto:?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent('APB 10kVA Genset • G-12-II\n'+title)}><Mail/>Email Plate</a>
  <div className="plateNav"><button disabled={plate.n===1} onClick={()=>navigate(plate.n-1)}><ChevronLeft/>Previous Plate</button>Plate {plate.n} of {total}<button disabled={plate.n===total} onClick={()=>navigate(plate.n+1)}>Next Plate<ChevronRight/></button></div>
  </div>
  <div className="workbench">
  <div className="viewer" ref={viewer}>
- <div className="rowbar"><b className="compactTitle">Technical Diagram{intake&&' (Hotspots 1–7)'}</b>
+ <div className="rowbar"><b className="compactTitle">Technical Diagram{intake&&' (Hotspots 1–'+parts.length+')'}</b>
  <div className="diagramZoom" role="group" aria-label="Diagram zoom">
   <button aria-label="Zoom out" disabled={zoom<=1} onClick={()=>{
    const ratio=(zoom-1.25)/(zoom-1)
@@ -261,19 +306,23 @@ export default function Detail({category,initialRef,plate,total,navigate,index,s
  {intake?<svg viewBox="0 0 900 720" aria-label="Air intake assembly">
  <defs><clipPath id="drawing"><path d="M0 0H900V265H418V720H0Z"/></clipPath></defs>
  <image style={{filter:highlighted(3)?"none":"grayscale(1) contrast(1.4)"}} href="/intake.png" width="900" height="720" clipPath="url(#drawing)"/>
- {rows.map(r=><g key={r.ref} transform={'translate('+r.x+' '+r.y+')'} role="button" aria-label={'Reference '+r.ref} tabIndex={pins?0:-1} aria-hidden={!pins}
+ {pins&&sampleParts.map(r=><g key={r.ref} pointerEvents="none" fill={highlighted(r.ref)?'#004497':'#526681'}>
+  <line x1={r.x} y1={r.y} x2={r.targetX} y2={r.targetY} stroke={highlighted(r.ref)?'#004497':'#526681'} strokeWidth="1.4"/>
+  <circle cx={r.targetX} cy={r.targetY} r="3.5"/>
+ </g>)}
+ {parts.map(r=><g key={r.ref} display={!pins&&'targetX' in r?'none':undefined} transform={'translate('+r.x+' '+r.y+')'} role="button" aria-label={'Reference '+r.ref} tabIndex={pins?0:-1} aria-hidden={!pins}
  onPointerEnter={e=>{if(e.pointerType!=='touch'&&!pan)showPreview(r)}} onPointerLeave={hidePreview}
- data-selected={selected.includes(r.ref)} onBlur={hidePreview} onClick={()=>showPreview(r)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showPreview(r)}}}>
+ data-selected={selected.includes(r.ref)} onBlur={hidePreview} onClick={()=>locatePart(r)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();locatePart(r)}}}>
  {pins&&preview?.ref===r.ref&&<circle pointerEvents="none" r="34" fill="#397fdc" opacity=".18"/>}
  <rect x="-19" y="-19" width="38" height="38" rx="7" stroke={pins?'#b5c3d5':'white'} fill={pins&&highlighted(r.ref)?(selected.includes(r.ref)?'#004497':'#2877bc'):'white'}/>
- {pins&&<text textAnchor="middle" y="8" fontSize="23" fill={highlighted(r.ref)?'white':'#18365d'}>{r.ref}</text>}</g>)}</svg>:plate.image?<img draggable={false} src={plate.image} alt={name}/>:<p>Illustration unavailable.</p>}
+ {pins&&<text textAnchor="middle" y="8" fontSize={r.ref>=10?21:23} fill={highlighted(r.ref)?'white':'#18365d'}>{r.ref}</text>}</g>)}</svg>:plate.image?<img draggable={false} src={plate.image} alt={name}/>:<p>Illustration unavailable.</p>}
  </div>
  {snipping&&<DiagramSnip close={()=>snip(false)}/>}
  {!snipping&&!pan&&intake&&card&&pins&&<div className="callout" onPointerEnter={()=>window.clearTimeout(hideTimer.current)} onPointerLeave={hidePreview}>
   {favorite(key(card))}<b>REF {card.ref} • {card.code}</b>
   <p>{card.name}</p>
   <span data-stock={stock(card)}>{stock(card)} · {money(card.price)}</span>
-  <div>Qty: {qty[card.ref-1]}<button className="primary" onClick={()=>order([card])}><ShoppingCart/>Add to Cart</button></div>
+  <div>Qty: {qty[card.ref-1]}<button className="primary" disabled={!canOrder(card)} onClick={()=>order([card])}><ShoppingCart/>Add to Cart</button></div>
  </div>}
  </div></div>
  {intake?<div className="bill">
@@ -297,7 +346,7 @@ export default function Detail({category,initialRef,plate,total,navigate,index,s
  </div>
  {failure&&<p role="alert">Export failed. Please try again.</p>}
  <div className="billScroll" ref={scroller}><table><thead><tr><th>{all}</th><th>Part</th><th>Qty</th><th>MRP (INR)</th><th>Order QTY</th><th>Action</th></tr></thead>
- <tbody>{visible.map(r=><tr key={r.ref} data-current={selected.includes(r.ref)}
+ <tbody>{visible.map(r=><tr key={r.ref} data-ref={r.ref} data-located={jump?.ref===r.ref} data-current={selected.includes(r.ref)}
  onPointerEnter={e=>{if(e.pointerType!=='touch')showPreview(r)}}
  onPointerLeave={hidePreview}>
  <td onClick={e=>e.stopPropagation()}><input aria-label={'Select reference '+r.ref} type="checkbox" checked={selected.includes(r.ref)} onChange={e=>{focus(r.ref);set(e.target.checked?[...selected,r.ref]:selected.filter(n=>n!==r.ref))}}/></td>
@@ -310,14 +359,14 @@ export default function Detail({category,initialRef,plate,total,navigate,index,s
  <td data-field="Qty"><span className="stockQty" data-stock={stock(r)} title={stock(r)} aria-label={stock(r)+' · '+r.qty}>{r.qty}</span></td>
  <td data-field="MRP">{money(r.price)}</td>
  <td data-field="Order QTY" onClick={e=>e.stopPropagation()}>{stepper(r)}</td>
- <td><div className="partActions">{favorite(key(r))}<button className="primary" aria-label={'Add reference '+r.ref+' to cart'} onClick={e=>{e.stopPropagation();order([r])}}><ShoppingCart/></button></div></td>
+ <td><div className="partActions">{favorite(key(r))}<button className="primary" disabled={!canOrder(r)} aria-label={'Add reference '+r.ref+' to cart'} onClick={e=>{e.stopPropagation();order([r])}}><ShoppingCart/></button></div></td>
  </tr>)}</tbody></table></div>{!visible.length&&<p>No matching parts.</p>}</div>:
  <div className="unlisted"><b>{name}</b><p>Itemized parts data is unavailable for this plate.</p><button onClick={index}>Back to Pictorial Index</button></div>}
  </div>
  {intake&&item&&<div className="selection">
  <div><b>SELECTED PART:</b> Ref {active} · {item.code}<span>{item.name}</span></div>
  <div>MRP: <b>{money(item.price)}</b> Qty: {stepper(item)} Item Total: <b>{money(item.price*qty[item.ref-1])}</b></div>
- <div><strong>Total Selected: {count} ({amount})</strong><button className="primary" onClick={()=>order([item])}><ShoppingCart/>Add to Cart</button>{favorite(key(item),'part')}</div>
+ <div><strong>Total Selected: {count} ({amount})</strong><button className="primary" disabled={!canOrder(item)} onClick={()=>order([item])}><ShoppingCart/>Add to Cart</button>{favorite(key(item),'part')}</div>
  </div>}
  {part&&<dialog ref={drawer} className="partDrawer" aria-labelledby="partHeading" onClose={()=>inspect(undefined)}
   onClick={e=>{if(e.target===e.currentTarget&&e.clientX<e.currentTarget.getBoundingClientRect().left)drawer.current?.close()}}>
@@ -330,7 +379,8 @@ export default function Detail({category,initialRef,plate,total,navigate,index,s
    <dl>
     <dt>Part No.</dt><dd>{part.code} <button aria-label="Copy part number" onClick={()=>copyCode(part.code)}>{copyStatus==='Copied'?<Check/>:<Copy/>}</button> <span role="status">{copyStatus}</span></dd>
     <dt>Part Description</dt><dd>{part.name.toUpperCase()}</dd>
-    <dt>Status</dt><dd><span className="drawerStatus" data-stock={stock(part)}>● {stock(part)}{part.ref===3?' (180 units)':''}</span></dd>
+    <dt>Status</dt><dd><span className="drawerStatus" data-stock={stock(part)}>● {stock(part)}</span></dd>
+    <dt>Qty</dt><dd className="drawerQty">{part.qty}</dd>
     <dt>MRP</dt><dd className="drawerPrice">{money(part.price)}</dd>
    </dl>
    <h4>Applicable Models <span>({models.length})</span></h4>
@@ -350,8 +400,8 @@ export default function Detail({category,initialRef,plate,total,navigate,index,s
    </ol>
   </div>
   <div className="drawerActions">
-   {stepper(part)}{favorite(key(part),'part')}
-   <button className="primary" onClick={()=>{drawer.current?.close();order([part])}}><ShoppingCart/>Add to Cart</button>
+   <div className="drawerOrder">Order Qty{stepper(part)}</div>{favorite(key(part),'part')}
+   <button className="primary" disabled={!canOrder(part)} onClick={()=>{drawer.current?.close();order([part])}}><ShoppingCart/>Add to Cart</button>
   </div>
  </dialog>}
  <dialog ref={dialog}><button aria-label="Close" onClick={()=>dialog.current?.close()}><X/></button><p>Service manual unavailable for G-12-II.</p></dialog>

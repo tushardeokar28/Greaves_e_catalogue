@@ -42,7 +42,7 @@
  & .pm-pages,.pm-step{gap:0;flex-wrap:nowrap;justify-content:space-between;border:var(--edge);border-radius:.4em;overflow:hidden;background:white;white-space:nowrap}
  & .pm-pages button,.pm-step button{border:none;border-radius:0;padding:.42em;color:#405775;box-shadow:none}
  & .pm-pages button:first-child,.pm-step button:first-child{border-right:var(--edge);margin-right:.55em}
- & .pm-pages button:last-child,.pm-step button:last-child{border-left:var(--edge);margin-left:.55em}
+ & .pm-pages button:last-child,.pm-step button:last-of-type{border-left:var(--edge);margin-left:.55em}
  & table{width:100%;text-align:left;font-size:.92em}
  & th{background:#f7f9fc;text-transform:uppercase;font-size:.87em;color:#394861;font-weight:500}
  & th button{text-transform:uppercase}
@@ -161,7 +161,7 @@
  & .am-row{display:flex;flex-wrap:wrap;position:relative;gap:.45em;align-items:center;padding:1em 15em 1em 3em;border:var(--edge);border-radius:.65em;margin:.7em 0;font-size:1em}
  & .am-row.am-header{display:none}
  & .am-row input{position:absolute;left:.85em;top:calc(50% - .65em)}
- & .am-row .pm-step,& .am-add{position:absolute;right:7em;top:50%;transform:translateY(-50%)}
+ & .am-row .orderControl,& .am-add{position:absolute;right:7em;top:50%;transform:translateY(-50%)}
  & .am-add{right:.8em;background:var(--blue);color:white;padding:.5em .75em}
  & .am-row .pm-step button{padding:.55em}
  & .am-old,& button.am-part{width:100%}
@@ -173,12 +173,15 @@
  @media(max-width:620px){
  & .pm-title button{margin:0}
  & .am-row{padding:.85em .75em .85em 2.7em}
- & .am-row .pm-step,& .am-add{position:static;transform:none;margin-top:.25em}
+ & .am-row .orderControl,& .am-add{position:static;transform:none;margin-top:.25em}
  & .am-add{margin-left:auto}
  & .am-row>b{margin-right:auto}
- & .am-row .pm-step{margin-left:0}
+ & .am-row .orderControl{margin-left:0}
  & .am-row>b{flex:1 0 40%}
- & .am-row .pm-step{margin-right:1em}
+ & .am-row .orderControl{margin-right:1em}
  & .am-row .pm-stock{font-size:.92em}
  }
 }
+
+.portal .orderControl{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle}
+.portal .orderControl small[role="alert"]:not(.qtyWarning){display:block;max-width:8em;white-space:normal;text-align:center;color:#b42318;font-size:12px;line-height:1.2;margin-top:4px}

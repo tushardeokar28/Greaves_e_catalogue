@@ -21,19 +21,24 @@
  & .oleft,& .oleft .oinner{display:flex;flex-direction:column;flex:1}
  & .orderCount{padding:1em 1.2em;text-align:right;font-weight:600;border-top:var(--edge);background:#f6f9fd;color:#103b70}
  @media(min-width:1025px){
-  & .orecent{--order-height:7em;--arrival-height:0em;overflow-y:auto;scrollbar-color:#8296af #eff3f8}
-  & .orecent:has(small){--arrival-height:1.6em}
-  & .orecent:has(>button:nth-child(7)){max-height:calc(6 * var(--order-height) + var(--arrival-height))}
-  & .orecent button[aria-pressed]{height:var(--order-height);align-content:center}
-  & .orecent button[aria-pressed]:has(small){height:calc(var(--order-height) + var(--arrival-height))}
+  & .orecent{--order-height:4em;overflow-y:auto;scrollbar-color:#8296af #eff3f8}
+  & .orecent:has(>button:nth-child(7)){max-height:calc(6 * var(--order-height))}
+  & .orecent button[aria-pressed]{min-height:var(--order-height);align-content:center}
  }
- & .orecent button{display:grid;width:100%;text-align:left;padding:.9em;gap:.25em;border-bottom:var(--edge)}
- & .orecent button>span:nth-child(3){display:flex;justify-content:space-between;align-items:center}
+ & .orecent button{display:grid;width:100%;text-align:left;padding:.4em .9em;gap:.15em;line-height:1.4;border-bottom:var(--edge)}
+ & .orderHeading{display:flex;justify-content:space-between;align-items:baseline;gap:.5em}
+ & .orderHeading>b{white-space:nowrap}
  & .orecent [aria-pressed=true]{box-shadow:inset 4px 0 #377ae1;background:#eef6ff}
  & .orecent small{font-size:.9em;color:#506075}
- & .ometa span:last-child{color:#526074}
+ & .ometa > span{color:#526074}
  & .omore{display:none}
- & .oactions{justify-content:end;padding:1em 0;border-bottom:var(--edge)}
+ & .ometa{padding-bottom:1em;border-bottom:var(--edge)}
+ & .oactions{margin-left:auto;flex-wrap:nowrap;gap:.45em}
+ & .ometa .oactions :is(button,a){position:relative;padding:0;width:2.5em;height:2.5em;min-width:34px;min-height:34px;color:#004497}
+ & .oactions :is(button,a):is(:hover,:focus-visible)::after{
+  content:attr(aria-label);position:absolute;right:0;top:calc(100% + 6px);z-index:3;
+  background:#17263c;color:white;border-radius:5px;padding:.45em .75em;font-size:13px;pointer-events:none
+ }
  & .opart{background:linear-gradient(120deg,#ebf4ff,#f4f8ff);border:1px solid #afcff6;padding:1em;border-radius:.65em;margin:1em 0}
  & .oproduct{flex-wrap:nowrap;line-height:1.65;margin-top:.7em;gap:1.1em}
  & .oproduct img{width:16%;aspect-ratio:1;object-fit:contain;border:var(--edge);background:white;border-radius:.6em}
@@ -66,7 +71,7 @@
  & .omore{display:block}
  & .otop label:first-of-type{flex:1;min-width:min(18em,100%)}
  & .ometa b{font-size:1.25em}
- & .oactions{justify-content:start;border:none;padding-bottom:.2em}
+ & .ometa > span{order:1;width:100%}
  & .oproduct{align-items:start}
  & .oproduct img{width:23%}
  & .oitems{max-height:none;border:none}

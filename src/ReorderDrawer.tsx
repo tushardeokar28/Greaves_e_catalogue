@@ -36,7 +36,7 @@ export default function ReorderDrawer({lines,update,close,view}:Props){
   <div className="rdLines" tabIndex={0} aria-label="Order parts">
    {preview?<p>Checkout Preview · {count} items · {total}. Demo checkout only. No order has been placed.</p>:
     !count?<p>Your cart is empty.</p>:lines.map(l=><div className="rdLine" key={l.key}>
-     <strong>{l.code} · {l.name}</strong>
+     <strong title={l.name}>{l.code} · {l.name.trim().replace(/^(\S+(?:\s+\S+){4})\s+.+$/, '$1…')}</strong>
      <div className="rdInfo">Part No: {l.code}　·　Unit: {l.price===null?'Quote required':money(l.price)}　·　
       <span data-empty={l.stock===0}>● {l.stock===null?'Check availability':l.stock?'In Stock':'Out of Stock'}</span>
      </div>
@@ -52,15 +52,11 @@ export default function ReorderDrawer({lines,update,close,view}:Props){
     </div>)}
   </div>
   <div className="rdBottom">
-   <div>Subtotal ({count} items)<span>{money(subtotal)}</span></div>
-   <div>Dealer Discount (10%)<span>−{money(discount)}</span></div>
-   <div>Estimated GST (18%)<span>{money(gst)}</span></div>
    <div className="rdTotal" aria-live="polite">Total Amount<span>{total}</span></div>
    <div className="rdButtons">
     <button disabled={!count||quote} onClick={()=>{setConfirm(false);setPreview(!preview)}}><ShoppingCart/>{preview?'Back to Cart':'Proceed to Checkout'}<ArrowRight/></button>
     <button onClick={view}>View Full Cart</button>
    </div>
-   <small>Authorized Dealer DL-4209 · Eligible for Trade Credit</small>
   </div>
  </dialog>,document.body)
 }
