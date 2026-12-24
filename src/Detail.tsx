@@ -100,7 +100,7 @@ type Props={category:string,initialRef?:number,plate:{name:string,n:number,image
 export default function Detail({category,initialRef,plate,total,navigate,index,search,stars,star,add}:Props){
  const intake=plate.image==='/plate-1.png'
  const parts:Item[]=intake?intakeParts:plateLines.filter(l=>l.n===plate.n&&!!l.frame===(plate.type==='Frame')).map(l=>({
-  ref:l.ref!,code:l.code,key:l.key,name:l.name,qty:l.stock??10,price:l.price??0,note:plate.name
+  ref:l.ref!,code:l.code,key:l.key,name:l.name,qty:l.stock??10,price:l.price??0,note:plate.type==='Frame'?plate.name+' · '+l.name+' (demo component)':plate.name
  }))
  // Keep unmapped references outside the drawing until component coordinates are supplied.
  const references=intake?intakeParts:parts.map((part,i)=>{
@@ -112,7 +112,7 @@ export default function Detail({category,initialRef,plate,total,navigate,index,s
  const markers=intake?intakeMarkers:parts.map(()=>[4])
  const num=String(plate.n).padStart(2,'0')
  const name=intake?'Air Filter and Air Intake Manifold':plate.name
- const title='Plate '+num+' • '+name+' (10kVA Plate-'+plate.n+')'
+ const title=(plate.type==='Frame'?'Frame Plate ':'Plate ')+num+' • '+name+' (10kVA Plate-'+plate.n+')'
  const [q,query]=useState('')
  const [filter,setFilter]=useState('All items')
  const [selected,set]=useState<number[]>(initialRef?[initialRef]:[])

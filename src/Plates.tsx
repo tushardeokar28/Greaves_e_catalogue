@@ -21,7 +21,11 @@ export async function exportPDF(items:Plate[],book:boolean){
    const img=new Image()
    img.src=p.image
    await img.decode()
-   pdf.addImage(img,'PNG',book?15:54,y+13,book?180:102,book?113:64)
+   const canvas=document.createElement('canvas')
+   canvas.width=img.naturalWidth
+   canvas.height=img.naturalHeight
+   canvas.getContext('2d')!.drawImage(img,0,0)
+   pdf.addImage(canvas,'PNG',book?15:54,y+13,book?180:102,book?113:64)
   }else pdf.text('Illustration unavailable',15,y+24)
  }
  pdf.save(book?'G-12-II-booklet.pdf':'G-12-II-plates.pdf')
@@ -69,7 +73,7 @@ export default function Plates({category,target,back,stars,star,add,returnToMode
  {narrow&&<div className="plateHeading"><h1>Pictorial Index — {frame?'Frame':'Engine'} Parts</h1>{countBadge}</div>}</div>
  <div className="exports"><button disabled={!found.length} onClick={()=>exportPDF(found,false)}><Download/>{narrow?'Export PDF':'Export Plates PDF'}</button>
  <button onClick={()=>exportPDF([...plates(false),...plates(true)],true)}><Download/>{narrow?'Download Booklet':'Download Full Schematic Booklet'}</button></div></div>
- {demo&&<p className="px-[1.7vw] pt-3">Preview using APB G-12-II sample drawings. Category-specific drawings are unavailable.</p>}
+ {frame?<p className="px-[1.7vw] pt-3">Demo frame assemblies · Sample illustrations, parts and prices</p>:demo&&<p className="px-[1.7vw] pt-3">Preview using APB G-12-II sample drawings. Category-specific drawings are unavailable.</p>}
  <div className="plateLayout">
  <div className="plateSide">
  <div className="plateTabs">{['ENGINE','FRAME'].map((text,i)=><button key={text} aria-pressed={frame===!!i} onClick={()=>{setFrame(!!i);setMore(false);setActive(null);setSearch('');setFilter('All Spares');setSide('')}}>{i?<Frame/>:<Boxes/>} {text}<small>({i?8:18} Plates)</small></button>)}</div>

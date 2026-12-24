@@ -1,5 +1,5 @@
 import {records} from './PartSearch'
-import {rows,sampleParts,plates} from './plateData'
+import {rows,sampleParts,plates,frameSamples} from './plateData'
 
 export type Line={key:string,code:string,name:string,price:number|null,stock:number|null,qty:number,image:string,n:number,ref?:number,frame?:boolean}
 const hardware:[string,string,number,number,number,number][]=[
@@ -22,15 +22,15 @@ const fittings=['Mounting bracket','Retaining bolt','Flat washer','Lock nut','Su
 export const plateLines:Line[]=[...plates(false).slice(1),...plates(true)].flatMap(plate=>{
  const frame=plate.type==='Frame'
  const known=frame?[]:components.filter(line=>line.n===plate.n)
- return Array.from({length:plate.count??6},(_,i)=>{
+ return Array.from({length:plate.count},(_,i)=>{
   const ref=i+1
   if(known[i])return {...known[i],ref}
   const code='DEMO-'+(frame?'F':'E')+plate.n+'-'+String(ref).padStart(2,'0')
-  const name=plate.name+' – '+fittings[i]
-  return {key:code+' · '+name,code,name,price:35+25*i,stock:10+i%6,qty:1,n:plate.n,frame,ref,image:plate.image}
+  const name=frame?frameSamples[plate.n-1][1][i]:plate.name+' – '+fittings[i]
+  return {key:code+' · '+name,code,name,price:frame?Math.round((900+plate.n*145)/ref):35+25*i,stock:frame&&ref===plate.count?0:10+i%6,qty:1,n:plate.n,frame,ref,image:plate.image}
  })
 })
-const catalogue:Line[]=[...components,...plateLines,...[...plates(false),...plates(true)].map(p=>({key:p.name,code:(p.count?'ENG-':'FR-')+p.n,name:p.name,price:null,stock:null,qty:1,n:p.n,frame:!p.count,image:p.image}))]
+const catalogue:Line[]=[...components,...plateLines,...[...plates(false),...plates(true)].map(p=>({key:p.name,code:(p.type==='Frame'?'FR-':'ENG-')+p.n,name:p.name,price:null,stock:null,qty:1,n:p.n,frame:p.type==='Frame',image:p.image}))]
 export function merge(lines:Line[],items:{key:string,qty:number}[]){
  const result=new Map(lines.map(l=>[l.key,l]))
  for(const {key,qty} of items){

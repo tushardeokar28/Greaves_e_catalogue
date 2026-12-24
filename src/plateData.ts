@@ -1,11 +1,22 @@
 const engines=['Air Filter & Intake Manifold','Alternator & Starter Motor','Piston & Connecting Rod','Crankshaft & Pulley','Cylinder Block, Liner & Sump','Cylinder Head','Fuel Filter Assembly','Engine Mounting & Solenoid','Fuel Supply System','Flywheel & Housing','Timing Gear Cover & Sealings','Camshaft & Timing Gears','Lubrication Oil Pump','Oil Filter Assembly','Radiator & Cooling Assembly','Thermostat Assembly','Water Pump & Fan','Alternator Hardware & Wiring']
 const counts=[14,18,12,16,26,18,12,12,21,11,13,18,10,8,19,9,14,12]
-const frames=['Base Frame','Engine Supports','Fuel Tank','Control Panel','Acoustic Enclosure','Exhaust Support','Battery Tray','Access Panels']
+// Illustrative catalogue data, not manufacturer specifications.
+export const frameSamples=[
+ ['Base Frame',['Longitudinal rail','Cross member','Corner gusset','Lifting lug','Anchor plate','Drain bracket','Rail end cap','Foundation bolt']],
+ ['Engine Supports',['Front support bracket','Rear support bracket','Isolation mount','Spacer sleeve','Levelling shim','Mounting stud','Lock nut']],
+ ['Fuel Tank',['Tank body','Filler neck','Vented cap','Fuel level sender','Pickup tube','Return fitting','Drain plug','Retaining strap','Rubber liner']],
+ ['Control Panel',['Panel enclosure','Controller module','Display bezel','Emergency stop switch','Circuit breaker','Selector switch','Indicator lamp','Terminal block','Door latch','Cable gland']],
+ ['Acoustic Enclosure',['Canopy roof','Side panel','Air intake grille','Outlet louvre','Acoustic liner','Door seal','Hinge set','Compression latch','Corner post']],
+ ['Exhaust Support',['Silencer cradle','Pipe clamp','Support arm','Rubber isolator','U-bolt','Clamp nut']],
+ ['Battery Tray',['Tray base','Hold-down bar','Tie rod','Insulating pad','Terminal cover','Wing nut','Mounting angle']],
+ ['Access Panels',['Service door','Inspection cover','Recessed handle','Hinge pin','Quarter-turn latch','Weather seal','Retaining clip','Panel screw']]
+] as const
+const frames=frameSamples.map(([name])=>name)
 export function plates(frame:boolean){
  return (frame?frames:engines).map((name,i)=>({
-  name,n:i+1,count:frame?null:counts[i],
+  name,n:i+1,count:frame?frameSamples[i][1].length:counts[i],
   type:frame?'Frame':i===1||i===17?'Electrical':i===0?'Intake System':i<4?'Power Block':i<8?'Cylinder':i===12||i===13?'Lubrication':'Cooling',
-  image:!frame&&i<16?'/plate-'+(i+1)+'.png':''
+  image:frame?'/frame-'+(i+1)+'.svg':i<16?'/plate-'+(i+1)+'.png':''
  }))
 }
 const bracket='Bracket assembly engine air cleaner mounting (G40)'

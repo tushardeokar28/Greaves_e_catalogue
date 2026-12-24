@@ -1078,10 +1078,24 @@ test('all engine and frame cards open itemized part details',async({page})=>{
   if(total===8)await page.locator('.plateTabs button').last().click()
   if(await page.locator('.loadPlates').isVisible())await page.locator('.loadPlates').click()
   for(let i=0;i<total;i++){
+   if(total===8){
+    const card=page.locator('.plateCard').nth(i)
+    await expect(card).toContainText([8,7,9,10,9,6,7,8][i]+' Parts Listed')
+    await card.locator('img').evaluate(img=>(img as HTMLImageElement).decode())
+   }
    await page.locator('.platePic').nth(i).click()
    await expect(page.locator('.plateNav')).toContainText('Plate '+(i+1)+' of '+total)
    await expect(page.locator('.bill tbody tr').first()).toBeVisible()
    const last=await page.locator('.bill tbody tr').count()
+   if(total===8){
+    expect(last).toBe([8,7,9,10,9,6,7,8][i])
+    await expect(page.locator('.canvas image')).toHaveAttribute('href','/frame-'+(i+1)+'.svg')
+    if(i===0){
+     await page.getByLabel('Part Info · Ref 1',{exact:true}).click()
+     await expect(page.locator('.partDrawer')).toContainText('LONGITUDINAL RAIL')
+     await page.getByLabel('Close part details').click()
+    }
+   }
    const refs=page.locator('.canvas g[role="button"]')
    await expect(refs).toHaveCount(last)
    if(i===4&&total===18||i===0&&total===8){
