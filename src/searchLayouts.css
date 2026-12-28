@@ -1,0 +1,66 @@
+.portal .catalog {
+ & .methodPanel,& .searchContent{display:contents}
+ & .layoutRow{display:flex;justify-content:space-between;align-items:center;color:#536478;font-size:13px;margin-bottom:10px}
+ & .layoutSwitch{display:flex;margin-left:auto;background:white;border:1px solid #b9c9dc;border-radius:8px;padding:3px;gap:3px}
+ & .layoutSwitch button{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:5px;font-weight:600;color:#405675}
+ & .layoutSwitch svg{width:16px;height:16px}
+ & .layoutSwitch button[aria-pressed=true]{background:#074594;color:white}
+ & .layoutSwitch button:hover:not([aria-pressed=true]){background:#edf4ff}
+}
+.portal .catalog.sidebarSearch{
+ --rail:clamp(215px,20vw,380px);
+ --inset:clamp(26px,6vw,145px);
+ display:grid;grid-template-columns:var(--rail) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;
+ padding:0;margin:0;color:#142133;background:#f6f7f9;
+ & > :not(.methodPanel){grid-column:2;margin-inline:var(--inset);min-width:0}
+ & .layoutRow{padding-top:clamp(14px,2vw,40px)}
+ & .intro{flex-wrap:wrap;gap:10px}
+ & .intro h1{font-size:clamp(21px,1.75vw,36px);line-height:1.2}
+ & .cert{font-size:clamp(10px,.71vw,15px);padding:.35em .75em}
+ & .searchCaption{margin-block:6px 2.5vw;color:#47596f}
+ & .methodPanel{display:block;grid-column:1;grid-row:1/-1;background:white;border-right:1px solid #d6dfeb}
+ & .methodPanel h2{display:block;text-transform:uppercase;margin:0;padding:1.45em 2em;font-size:clamp(13px,.95vw,19px);border-bottom:1px solid #d6dfeb}
+ & .methods{grid-template-columns:1fr;gap:0}
+ & .methods button{border:0;border-bottom:1px solid #d6dfeb;border-radius:0;box-shadow:none;font-size:clamp(16px,1.27vw,26px);height:clamp(130px,9.7vw,200px);gap:.65em;padding:.65em;line-height:1.25}
+ & .methods button>svg:first-child{color:#78899d;width:2.65em;height:2.65em}
+ & .methods button[aria-pressed=true]{background:#edf4ff;box-shadow:inset 5px 0 #276bd1}
+ & .methods button[aria-pressed=true]>svg{color:#276bd1}
+ & .methodCheck{display:inline-block;width:1em;height:1em;vertical-align:-.14em;margin-left:.25em;fill:#276bd1;stroke:white}
+ & .methods button:after,& .methods .tick,& .methods .action{display:none}
+ & .searchContent{display:block;padding-bottom:2em}
+ & .finder{margin:0;padding:1.45em}
+ & .methodLabel{font-weight:500;color:#324257;font-size:1.05em}
+ & .lookup{margin:.65em 0 1em}
+ & .chips button{border-radius:2em}
+ & .searchContent h2{margin:2.1em 0 .9em;font-size:1.3em}
+ & .quick{grid-template-columns:1fr;gap:1.4em}
+ & .quick>div>div{margin-top:.45em}
+ & .categories:not(.list-view){grid-template-columns:repeat(3,minmax(0,1fr))}
+ @media(max-width:1200px){
+  --inset:2.4vw;
+  & .categories:not(.list-view){grid-template-columns:repeat(2,minmax(0,1fr))}
+ }
+ @media(max-width:900px){
+  --rail:175px;
+  & .intro{margin-bottom:0}
+  & .methodPanel h2{padding:1em}
+  & .methods button{font-size:14px}
+  & .finder{padding:1em}
+ }
+ @media(max-width:700px){
+  display:flex;flex-direction:column;padding:0 12px;
+  & > :not(.methodPanel){margin-inline:0}
+  & .methodPanel{border:1px solid #d6dfeb;border-radius:10px;margin:8px 0 14px;overflow:hidden}
+  & .methodPanel h2{display:none}
+  & .methods{grid-template-columns:repeat(3,minmax(0,1fr))}
+  & .methods button{height:90px;font-size:12px;border:0;padding:4px}
+  & .methods button[aria-pressed=true]{box-shadow:inset 0 -3px #276bd1}
+  & .methods button>svg:first-child{width:28px;height:28px}
+  & .intro h1{font-size:clamp(16px,4.2vw,21px)}
+  & .layoutRow{font-size:11px}
+  & .layoutSwitch button{padding:7px}
+  & .searchCaption{font-size:12px}
+ }
+ @media(max-width:370px){& .categories:not(.list-view){grid-template-columns:1fr}}
+}
+

@@ -28,11 +28,14 @@ import {
   Tag,
   ArrowRight,
   BadgeCheck,
+  LayoutGrid,
+  PanelLeft,
   RotateCcw,
   CircleCheck,
   X,
 } from "lucide-react";
 import "./portal.css";
+import "./searchLayouts.css";
 
 function Masters({open,active}:{active:boolean,open:(page:"parts"|"alternate")=>void}) {
   const [expanded,setExpanded]=useState(false)
@@ -179,6 +182,7 @@ export default function Portal({ logout: signOut }: { logout: () => void }) {
   const [notice,setNotice]=useState('')
   function goCart(){setMaster(false);showHistory(false);setCenter(false);setFavorites(false);showCart(true);window.scrollTo(0,0)}
   const [method, setMethod] = useState(0);
+  const [sidebar,setSidebar]=useState(false)
   const [directory,setDirectory]=useState<string|null>(null)
   const [query, setQuery] = useState("");
   const [term, setTerm] = useState<string | null>(null);
@@ -290,7 +294,14 @@ export default function Portal({ logout: signOut }: { logout: () => void }) {
           navigateIndex(true,name==='G-12-II'?'APB Diesel Generator':name)
           if(plate)setTarget({frame:false,n:plate})
         }}/>:
-      <div role="main" className="catalog">
+      <div role="main" className={sidebar?'catalog sidebarSearch':'catalog'}>
+        <div className="layoutRow">
+          {sidebar&&<span>Home　/　Parts Search</span>}
+          <div role="group" aria-label="Parts Search layout" className="layoutSwitch">
+            <button aria-pressed={!sidebar} onClick={()=>setSidebar(false)} title="Grid layout"><LayoutGrid/>UI 1</button>
+            <button aria-pressed={sidebar} onClick={()=>setSidebar(true)} title="Sidebar layout"><PanelLeft/>UI 2</button>
+          </div>
+        </div>
         <div className="intro">
           <h1>Find Genuine Greaves Parts & Engines</h1>
           <div className="cert">
@@ -300,6 +311,8 @@ export default function Portal({ logout: signOut }: { logout: () => void }) {
             <span className="largeOnly">　•　CPCB IV+ Compliant</span>
           </div>
         </div>
+        {sidebar&&<p className="searchCaption">Select your preferred search method to access official OEM components, service kits and technical diagrams.</p>}
+        <div className="methodPanel">
         <h2 className="largeOnly">Select Search By</h2>
         <div className="methods">
           {methods.map(({ name, icon: Icon, action }, i) => (
@@ -312,6 +325,7 @@ export default function Portal({ logout: signOut }: { logout: () => void }) {
               <span>
                 {name}
                 {i === 1 && <span className="largeOnly"> & Categories</span>}
+                {sidebar&&method===i&&<CircleCheck className="methodCheck"/>}
               </span>
               <span className="action">
                 {action}
@@ -321,6 +335,8 @@ export default function Portal({ logout: signOut }: { logout: () => void }) {
             </button>
           ))}
         </div>
+        </div>
+        <div className="searchContent">
         {method===2 ? <PartSearch add={addToCart} openDiagram={()=>{navigateIndex(true);setTarget({frame:false,n:1})}}/> : <>
         <form
           className="finder"
@@ -329,6 +345,7 @@ export default function Portal({ logout: signOut }: { logout: () => void }) {
             if (method === 0) {setDirectory(query.trim());window.scrollTo(0,0)}
           }}
         >
+          {sidebar&&<h3 className="methodLabel">Selected Method: {methods[method].name} Search</h3>}
           {method === 1 ? (
             <Categories openIndex={name=>name==='APB Diesel Generator'?browseGensets():navigateIndex(true,name)} query={query} update={value => {setQuery(value); setTerm(null)}}
               />
@@ -395,6 +412,7 @@ export default function Portal({ logout: signOut }: { logout: () => void }) {
           </div>
         </div>
         </>}
+        </div>
       </div>}
       <div className="base">
         Greaves Cotton Limited © 2026. All rights reserved.　•　Privacy
